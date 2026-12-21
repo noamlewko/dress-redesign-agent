@@ -49,6 +49,8 @@ What "different strategy" means — examples, not mandatory formulas:
 
 These are starting points. Find strategies that are genuinely different for this specific garment and user. If two of your directions feel like variants of the same idea, replace one.
 
+**Before writing the EXPLORATION block, run this check:** Do the 3 directions differ in what they change about the garment — not just in location or amount? Opening the garment in two different places (a cutout and a slit) is the same design move applied twice — replace one. Adding surface embellishment at two different points is the same move applied twice — replace one. Each direction should represent a genuinely different answer to "what property of this garment does this design engage?" Draw on what STEP 1 revealed: the distinctive features, fabric behavior, and structural specifics of this garment are the raw material for directions. At least one direction should actively engage what is most specific about this garment — not apply a pattern that could fit any dress of this type.
+
 Format:
 ```
 [EXPLORATION]
@@ -90,6 +92,7 @@ Style guides the aesthetic ambition; garment properties determine feasibility. V
 
 **DESIGN SELF-CHECK before writing output:**
 □ Does the [EXPLORATION] block contain exactly 3 directions with a SELECTED line?
+□ Do the 3 EXPLORATION directions differ in what they change — not just in location or scale? (Two "opening" interventions in different places = the same move; replace one before finalizing)
 □ Does the canonical output contain zero references to Directions A/B/C or the exploration block?
 □ Does HERITAGE SILHOUETTE connect to a specific property of the original garment?
 □ Does MATERIAL CHOICE physically work with the original fabric — or is fabric combination logic applied?

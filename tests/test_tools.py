@@ -2367,3 +2367,120 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DC-04A: mechanism diversity ───────────────────────────────────────────────
+
+
+class TestDesignCreatorDC04A:
+    """Offline source-level checks for DC-04A: mechanism-diversity guidance.
+
+    Verifies:
+    - Pre-exploration diversity check is present in STEP 2
+    - Same-move examples present (cutout + slit as same move)
+    - Garment-specific engagement encouraged (STEP 1 as raw material)
+    - Self-check item for direction diversity is present
+    - No mandatory design categories introduced
+    - DC-01, DC-02, DC-03 changes confirmed absent
+    - Light alteration list unchanged
+    - SELECTED criteria order unchanged
+    - Existing strategy examples (Feature-led / Material-led / Silhouette-led) preserved
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    def _step2_section(self):
+        content = self._content()
+        start = content.find("**2. Explore directions")
+        end = content.find("**3. Generate the concept", start)
+        return content[start:end]
+
+    def _selfcheck_section(self):
+        content = self._content()
+        start = content.find("**DESIGN SELF-CHECK before writing output:**")
+        end = content.find("**4. Feasibility check", start)
+        return content[start:end]
+
+    # ── Positive: diversity check present ────────────────────────────────────
+
+    def test_pre_exploration_diversity_check_present(self):
+        """DC-04A: Pre-exploration diversity check must appear in STEP 2."""
+        step2 = self._step2_section()
+        assert "Before writing the EXPLORATION block, run this check" in step2
+
+    def test_same_move_example_cutout_and_slit(self):
+        """DC-04A: Cutout + slit example must appear as same-move illustration."""
+        step2 = self._step2_section()
+        assert "cutout" in step2.lower() and "slit" in step2.lower()
+        assert "same design move applied twice" in step2
+
+    def test_same_move_example_embellishment(self):
+        """DC-04A: Embellishment-at-two-points as same-move example must be present."""
+        step2 = self._step2_section()
+        assert "embellishment" in step2.lower()
+        assert "same move applied twice" in step2
+
+    def test_step1_as_raw_material_for_directions(self):
+        """DC-04A: Guidance must direct model to draw on STEP 1 findings for direction diversity."""
+        step2 = self._step2_section()
+        assert "STEP 1" in step2 or "Step 1" in step2
+
+    def test_garment_specific_engagement_encouraged(self):
+        """DC-04A: At least one direction must actively engage what is specific to this garment."""
+        step2 = self._step2_section()
+        assert "most specific about this garment" in step2 or "specific to this garment" in step2
+
+    def test_selfcheck_includes_direction_diversity(self):
+        """DC-04A: DESIGN SELF-CHECK must include direction-diversity verification item."""
+        selfcheck = self._selfcheck_section()
+        assert "differ in what they change" in selfcheck or "same move" in selfcheck.lower()
+
+    def test_strategy_examples_preserved(self):
+        """DC-04A: Existing strategy examples (Feature-led, Material-led, Silhouette-led) must be preserved."""
+        step2 = self._step2_section()
+        assert "Feature-led" in step2
+        assert "Material-led" in step2
+        assert "Silhouette-led" in step2
+
+    # ── Defensive: no mandatory categories ───────────────────────────────────
+
+    def test_no_mandatory_category_structure_silhouette(self):
+        """DC-04A: Mandatory 'STRUCTURE/SILHOUETTE:' category must not be present."""
+        assert "STRUCTURE/SILHOUETTE:" not in self._content()
+
+    def test_no_mandatory_category_surface_texture(self):
+        """DC-04A: Mandatory 'SURFACE/TEXTURE/PRINT:' category must not be present."""
+        assert "SURFACE/TEXTURE/PRINT:" not in self._content()
+
+    def test_no_mandatory_category_detail_proportion(self):
+        """DC-04A: Mandatory 'DETAIL/PROPORTION:' category must not be present."""
+        assert "DETAIL/PROPORTION:" not in self._content()
+
+    # ── Defensive: prior experiments absent ──────────────────────────────────
+
+    def test_dc01_eligibility_gate_absent(self):
+        """DC-04A: DC-01 eligibility gate text must not be present on this branch."""
+        assert "eliminate any direction that fails" not in self._content()
+
+    def test_dc02_visibility_note_absent(self):
+        """DC-04A: DC-02 visible-change requirement text must not be present on this branch."""
+        assert "not an invisible result" not in self._content()
+
+    def test_dc03_section11_bullet_absent(self):
+        """DC-04A: DC-03 Section 11 design potential bullet must not be present on this branch."""
+        assert "Design potential" not in self._content() or "Section 11" not in self._content()
+
+    # ── Defensive: preserved constraints ─────────────────────────────────────
+
+    def test_light_alteration_list_unchanged(self):
+        """DC-04A: Light alteration list 'Only ADD or SUBTRACT: trim at hem' must be unchanged."""
+        content = self._content()
+        assert "Only ADD or SUBTRACT: trim at hem" in content
+
+    def test_selection_criteria_order_unchanged(self):
+        """DC-04A: SELECTED rationale must still open with (1) CHANGE_LEVEL FIT."""
+        content = self._content()
+        assert "(1) CHANGE_LEVEL FIT" in content
