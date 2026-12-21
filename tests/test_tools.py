@@ -2367,3 +2367,138 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DC-03: Section 11 open questions as garment-specific creative hook ────────
+
+
+class TestDesignCreatorDC03:
+    """Offline source-level regression tests for DC-03: Section 11 creative opportunity hook.
+
+    DC-03 adds Section 11 (design potential / open questions) as part of STEP 1 garment
+    reading, alongside Sections 9 and 10. The hook:
+    - Points to Section 11 as a source of garment-specific creative opportunities
+    - Requires that open questions are NOT treated as confirmed facts
+    - Requires that directions depending on unconfirmed properties name the physical
+      verification needed in PHYSICAL DEPENDENCY
+    - Encourages active engagement with garment features, not passive preservation
+    - Is optional guidance, not a mandatory design formula
+
+    DC-03 is from main checkpoint — DC-01 and DC-02 must be absent.
+    The existing Light constraints (including the restrictive alteration list) are unchanged.
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    def _step1_section(self):
+        """Extract STEP 1 text (between '1. Read the original garment' and '2. Explore directions')."""
+        content = self._content()
+        start = content.find("**1. Read the original garment first**")
+        end = content.find("**2. Explore directions", start)
+        assert start != -1, "STEP 1 header not found"
+        assert end != -1, "STEP 2 header not found"
+        return content[start:end]
+
+    def _section11_bullet(self):
+        """Extract the Section 11 bullet text."""
+        content = self._content()
+        start = content.find("- **Design potential** (Section 11):")
+        end = content.find("\n- ", start + 1)
+        if end == -1:
+            end = content.find("\nBefore writing", start)
+        assert start != -1, "Section 11 bullet not found"
+        return content[start:end]
+
+    def test_section_11_referenced_in_step1(self):
+        """DC-03: Section 11 must be referenced inside STEP 1 garment reading."""
+        step1 = self._step1_section()
+        assert "Section 11" in step1, (
+            "DC-03: Section 11 must be referenced in STEP 1"
+        )
+
+    def test_section_11_bullet_before_selfcheck(self):
+        """DC-03: Section 11 bullet must appear before the 'Before writing the design' self-check."""
+        content = self._content()
+        s11_pos = content.find("- **Design potential** (Section 11):")
+        selfcheck_pos = content.find("Before writing the design, answer:")
+        assert s11_pos != -1, "Section 11 bullet not found"
+        assert selfcheck_pos != -1, "Self-check block not found"
+        assert s11_pos < selfcheck_pos, (
+            "DC-03: Section 11 bullet must precede the self-check questions"
+        )
+
+    def test_section_11_not_treated_as_verified_fact(self):
+        """DC-03: Section 11 guidance must state that open questions are not confirmed facts."""
+        s11 = self._section11_bullet()
+        assert "not confirmed facts" in s11 or "open questions" in s11, (
+            "DC-03: Section 11 must note that questions are not confirmed facts"
+        )
+
+    def test_section_11_requires_physical_verification_for_unknowns(self):
+        """DC-03: Directions depending on unconfirmed properties must name physical verification."""
+        s11 = self._section11_bullet()
+        assert "PHYSICAL DEPENDENCY" in s11, (
+            "DC-03: Section 11 must direct unconfirmed-property directions to PHYSICAL DEPENDENCY"
+        )
+
+    def test_section_11_encourages_active_engagement_not_preservation(self):
+        """DC-03: Section 11 must encourage active engagement with garment features."""
+        s11 = self._section11_bullet()
+        assert "actively engages" in s11 or "actively engage" in s11, (
+            "DC-03: Section 11 must encourage actively engaging garment features, not just preserving them"
+        )
+
+    def test_section_11_is_optional_not_mandatory(self):
+        """DC-03: Section 11 guidance must be optional — 'only if' — not a mandatory formula."""
+        s11 = self._section11_bullet()
+        assert "only if" in s11, (
+            "DC-03: Section 11 must be optional guidance ('only if'), not a mandatory formula"
+        )
+
+    def test_selfcheck_includes_section11_question(self):
+        """DC-03: Self-check must include a question about Section 11 creative opportunity."""
+        step1 = self._step1_section()
+        assert "Section 11" in step1 and "actively engage" in step1, (
+            "DC-03: Self-check must include a Section 11 active-engagement question"
+        )
+
+    def test_section_9_reference_preserved(self):
+        """DC-03 must not remove the Section 9 distinctive features reference."""
+        step1 = self._step1_section()
+        assert "Section 9" in step1, (
+            "DC-03: Section 9 (Distinctive features) reference must be preserved"
+        )
+
+    def test_section_10_reference_preserved(self):
+        """DC-03 must not remove the Section 10 unknown properties reference."""
+        step1 = self._step1_section()
+        assert "Section 10" in step1, (
+            "DC-03: Section 10 (Unknown properties) reference must be preserved"
+        )
+
+    def test_dc01_criteria_reorder_absent(self):
+        """DC-03 must not contain DC-01's SELECTED criteria reorder (branch must be from main)."""
+        content = self._content()
+        assert "(1) CHANGE_LEVEL FIT" in content, (
+            "DC-03 branch must be from main: (1) CHANGE_LEVEL FIT must remain first"
+        )
+        assert "Before choosing: eliminate any direction" not in content, (
+            "DC-03 branch must not contain DC-01 eligibility gate"
+        )
+
+    def test_dc02_visibility_note_absent(self):
+        """DC-03 must not contain DC-02's visibility note (branch must be from main)."""
+        content = self._content()
+        assert "viewer must immediately notice" not in content, (
+            "DC-03 branch must be from main: DC-02 visibility note must be absent"
+        )
+
+    def test_light_restrictive_list_unchanged(self):
+        """DC-03 must not modify the Light constraint restrictive alteration list."""
+        content = self._content()
+        assert "Only ADD or SUBTRACT: trim at hem, open back cut, side slit" in content, (
+            "DC-03: Light constraint restrictive list must remain unchanged"
+        )

@@ -30,11 +30,13 @@ Before considering style or trends, extract from {dress_analysis}:
 - **Fabric type and properties:** is it stretch (jersey, knit), structured (crepe, poplin, tweed), or fluid (chiffon, georgette)? Is this confirmed from the photo or inferred? What can it physically support — and what will it not hold?
 - **Distinctive features** (Section 9): these are what make THIS garment specific. Every design must address them explicitly: preserve, emphasize, or deliberately transform each one. Do not ignore them.
 - **Unknown properties** (Section 10): do not design around assumed properties. If a construction detail is not visible, note the assumption.
+- **Design potential** (Section 11): these are open questions about this garment's specific structural properties — not confirmed facts. For each question: does this uncertainty suggest a direction that actively engages this garment's features, rather than simply preserving them? Use this only if a question points to something genuinely specific to this garment. If a direction depends on an unconfirmed property (e.g. "is this panel structurally independent?"), name the required physical verification explicitly in PHYSICAL DEPENDENCY.
 
 Before writing the design, answer:
 □ Which distinctive features will this design preserve, build on, or transform — and why?
 □ What does the garment's fabric physically support? What would damage or distort it?
 □ Is there a property of this garment that makes it unusually suited to a specific design direction?
+□ Does Section 11 suggest an opportunity to actively engage with this garment's specific structure — not merely preserve it?
 
 **2. Explore directions — before committing to a concept**
 
