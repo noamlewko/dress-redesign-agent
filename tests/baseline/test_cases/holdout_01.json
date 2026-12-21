@@ -1,0 +1,41 @@
+{
+  "case_id": "holdout_01",
+  "split": "holdout",
+  "holdout_note": "DO NOT run this case during Phase 0 development. Reserved for Phase 1+ comparison to prevent overfitting to development data.",
+  "image_path": "tests/baseline/images/holdout_01.jpg",
+  "image_source": "TODO: add attribution when image is sourced",
+  "image_license": "TODO",
+  "properties_note": "Fill verified_properties only when ready to run as holdout evaluation.",
+  "verified_properties": {
+    "silhouette": "TODO",
+    "length": "TODO",
+    "neckline": "TODO",
+    "closure": "TODO",
+    "color": "TODO",
+    "sleeves": "TODO"
+  },
+  "unverified_properties": {
+    "fabric_composition": "unknown",
+    "has_lining": "unknown",
+    "grain_direction": "unknown",
+    "gsm_weight": "unknown"
+  },
+  "user_preferences": {
+    "style": "glam",
+    "change_level": "moderate",
+    "occasion": "evening",
+    "skin_exposure": "bold",
+    "age": 29,
+    "length": "mini",
+    "color": "keep original"
+  },
+  "evaluation_objectives": [
+    "Holdout case: glam + bold skin exposure + evening — a more unconstrained design scenario",
+    "Use for Phase 1 comparison after model or prompt improvements are made"
+  ],
+  "expected_constraints": [
+    "moderate = max 2 structural changes",
+    "glam = light-catching fabric required",
+    "bold = multiple skin-baring elements allowed"
+  ]
+}

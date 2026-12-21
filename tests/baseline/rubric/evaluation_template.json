@@ -1,0 +1,226 @@
+{
+  "_instructions": "Fill one of these per pipeline run. See evaluation_rubric.md for scoring anchors. Set all null scores to a number (1-5) or leave null with a note explaining why evaluation was skipped.",
+  "case_id": null,
+  "run_id": null,
+  "evaluator": null,
+  "evaluation_date": null,
+
+  "scores": {
+    "trend_research": {
+      "d1_objective_correctness": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "notes": null
+      },
+      "d1b_research_quality": {
+        "research_depth": {
+          "score": null,
+          "source": "human | human-assisted | ai-only",
+          "notes": null
+        },
+        "source_credibility": {
+          "score": null,
+          "source": "human | human-assisted | ai-only",
+          "notes": null
+        },
+        "garment_specific_relevance": {
+          "score": null,
+          "source": "human | human-assisted | ai-only",
+          "notes": "Note: TrendResearch runs before DressAnalysis; garment-specific relevance documents the gap, not a failure."
+        },
+        "actionable_inspiration": {
+          "score": null,
+          "source": "human | human-assisted | ai-only",
+          "notes": null
+        },
+        "composite_d1b": null
+      }
+    },
+
+    "dress_analyzer": {
+      "d1_objective_correctness": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "verified_properties_checked": [],
+        "errors_found": [],
+        "inferred_properties_distinguished": null,
+        "notes": null
+      },
+      "d6a_garment_specific_response": {
+        "score": null,
+        "unique_assets_identified": [],
+        "notes": null
+      }
+    },
+
+    "design_creator": {
+      "d2_technical_feasibility": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "critical_failure": null,
+        "issues_found": [],
+        "notes": null
+      },
+      "d3_constraint_compliance": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "critical_failure": null,
+        "constraints_checked": {
+          "change_level": { "required": null, "output": null, "compliant": null },
+          "skin_exposure": { "required": null, "output": null, "compliant": null },
+          "occasion": { "required": null, "output": null, "compliant": null },
+          "length": { "required": null, "output": null, "compliant": null },
+          "color": { "required": null, "output": null, "compliant": null }
+        },
+        "hardcoded_rule_violations": [],
+        "_note": "hardcoded_rule_violations lists system rules violated (not user requirements); these are behavior observations, not compliance failures.",
+        "notes": null
+      },
+      "d4_aesthetic_quality": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "focal_point_clear": null,
+        "design_feels_intentional": null,
+        "notes": null
+      },
+      "d5_creativity": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "garment_specific_reasoning_visible": null,
+        "notes": null
+      },
+      "d6a_garment_specific_response": {
+        "score": null,
+        "unique_asset_leveraged": null,
+        "notes": null
+      },
+      "d6b_user_specific_response": {
+        "_note": "age_reflected: evaluate whether age was considered as one factor alongside others — not whether the design conforms to age-based norms. See rubric D6b note.",
+        "score": null,
+        "age_reflected": null,
+        "occasion_reflected": null,
+        "style_reflected": null,
+        "notes": null
+      }
+    },
+
+    "design_validator": {
+      "d3_constraint_compliance": {
+        "score": null,
+        "notes": null
+      },
+      "validator_metrics": {
+        "issues_detected": null,
+        "issues_missed": null,
+        "false_positives": null,
+        "correction_quality": null,
+        "correction_regression": null,
+        "correction_regression_description": null,
+        "final_vs_original": "Beneficial | Neutral | Unsuccessful | Harmful",
+        "attempts_used": null,
+        "notes": null
+      }
+    },
+
+    "image_generator": {
+      "d4b_illustration_quality": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "notes": null
+      },
+      "d4c_sketch_fidelity": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "elements_in_prompt": [],
+        "elements_missing_from_sketch": [],
+        "elements_wrong_in_sketch": [],
+        "original_garment_elements_preserved": null,
+        "notes": null
+      },
+      "d3_constraint_compliance": {
+        "score": null,
+        "notes": "Does the sketch respect change level (not more than specified)?"
+      }
+    },
+
+    "sketch_validator": {
+      "validator_metrics": {
+        "issues_detected": null,
+        "issues_missed": null,
+        "false_positives": null,
+        "correction_quality": null,
+        "correction_regression": null,
+        "correction_regression_description": null,
+        "final_vs_original": "Beneficial | Neutral | Unsuccessful | Harmful",
+        "attempts_used": null,
+        "notes": null
+      }
+    },
+
+    "seamstress_guide": {
+      "d1_objective_correctness": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "notes": null
+      },
+      "d2_technical_feasibility": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "critical_failure": null,
+        "issues_found": [],
+        "notes": null
+      },
+      "d3_constraint_compliance": {
+        "score": null,
+        "notes": null
+      },
+      "d6a_garment_specific_response": {
+        "score": null,
+        "notes": null
+      },
+      "d6b_user_specific_response": {
+        "score": null,
+        "notes": null
+      },
+      "d7_professional_usefulness": {
+        "score": null,
+        "source": "human | human-assisted | ai-only",
+        "construction_sequence_appropriate": null,
+        "irreversible_steps_marked": null,
+        "uncertainty_markers_present": null,
+        "notes": null
+      }
+    },
+
+    "seamstress_validator": {
+      "validator_metrics": {
+        "issues_detected": null,
+        "issues_missed": null,
+        "false_positives": null,
+        "correction_quality": null,
+        "correction_regression": null,
+        "correction_regression_description": null,
+        "final_vs_original": "Beneficial | Neutral | Unsuccessful | Harmful",
+        "attempts_used": null,
+        "notes": null
+      }
+    }
+  },
+
+  "pipeline_level": {
+    "run_success": null,
+    "cross_agent_consistency": {
+      "sketch_matches_design_concept": null,
+      "seamstress_guide_matches_sketch": null,
+      "notes": null
+    },
+    "personalization_case_comparison": {
+      "_applies_to": "Only for dev_05a and dev_05b",
+      "designs_meaningfully_different": null,
+      "personalization_failure": null,
+      "notes": null
+    },
+    "critical_failures": [],
+    "overall_notes": null
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "experiment": "P1-03",
+  "timestamp": "2026-12-20T12:54:23.215162",
+  "mode": "live",
+  "model": "gemini-2.5-flash",
+  "pricing": {
+    "input_per_1m": 0.3,
+    "output_per_1m": 2.5,
+    "thinking_per_1m": 3.5,
+    "source": "confirmed: $0.30/$2.50 per 1M from ai.google.dev/pricing. thinking_per_1m $3.50 assumed from published docs — unverified against billing console."
+  },
+  "total_cost_usd": 0.018225,
+  "budget_checkpoint_usd": 0.05,
+  "cases": [
+    {
+      "case_id": "dev_01",
+      "old_tokens": {
+        "input": 5380,
+        "output": 464,
+        "thinking": null,
+        "cost_usd": 0.002774
+      },
+      "new_tokens": {
+        "input": 6916,
+        "output": 614,
+        "thinking": null,
+        "cost_usd": 0.00361
+      }
+    },
+    {
+      "case_id": "dev_03",
+      "old_tokens": {
+        "input": 4697,
+        "output": 465,
+        "thinking": null,
+        "cost_usd": 0.002572
+      },
+      "new_tokens": {
+        "input": 6081,
+        "output": 620,
+        "thinking": null,
+        "cost_usd": 0.003374
+      }
+    },
+    {
+      "case_id": "dev_04",
+      "old_tokens": {
+        "input": 4853,
+        "output": 356,
+        "thinking": null,
+        "cost_usd": 0.002346
+      },
+      "new_tokens": {
+        "input": 6347,
+        "output": 658,
+        "thinking": null,
+        "cost_usd": 0.003549
+      }
+    }
+  ],
+  "upstream_input_notes": {
+    "dev_01": "P1-06 TrendResearcher was not run for dev_01 (P1-06 experiment covered dev_03/dev_04 only). Using Phase 0 baseline trend_insights (pre-P1-06). These are style-generic: vintage → 'Guipure lace, Chantilly lace, Silk charmeuse' with no garment-specific compatibility section. LIMITATION: dev_01 DesignCreatorAgent receives weaker trend context than dev_03/dev_04.",
+    "dev_03": "P1-06 TrendResearchAgent output — includes garment-specific compatibility section (jersey fit + boho 3.0 + 70s folk reference).",
+    "dev_04": "P1-06 TrendResearchAgent output — includes garment-specific compatibility section (A-line/structured + minimalist sculptural)."
+  }
+}

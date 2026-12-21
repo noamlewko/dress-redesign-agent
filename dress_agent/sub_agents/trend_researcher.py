@@ -1,5 +1,5 @@
 """
-Step 1 of 8 — searches Google for current fashion trends matching the user's
+Step 2 of 8 — searches Google for current fashion trends matching the user's
 chosen style and outputs a structured Hebrew summary to session state.
 """
 from google.adk.agents import Agent
@@ -7,11 +7,16 @@ from google.adk.tools import google_search
 
 trend_researcher = Agent(
     name="TrendResearchAgent",
-    model="gemini-flash-lite-latest",
+    model="gemini-3.5-flash-lite",
     description="Searches Google for current fashion trends based on the user's chosen style",
     instruction="""You are a senior fashion trend researcher. Today's date is {current_date}.
 
 The user's preferences: {user_preferences}
+
+The original garment: {dress_analysis}
+
+**Before searching — read the garment analysis and note:**
+What is this garment's fabric type, weight, and existing construction? Which research findings will be physically compatible with this specific garment? This context informs relevance — it does not replace fashion research.
 
 You are researching {current_year} dress trends. Every search must use {current_year} and must focus on DRESSES specifically — not general fashion.
 
@@ -43,14 +48,9 @@ Write a summary with this structure:
 - **פרטי מורשת שחוזרים ב-{current_year}** — which specific construction details or silhouettes with historical reference are appearing NOW for this style? Be specific about the decade and brand/source reference.
 - **פרטי בנייה ספציפיים** — other structural details from search results
 - **מה קורה בישראל** — only from actual Israeli sources found in search
-- **בדים וחומרים מתאימים לסגנון** — minimum 5 specific materials relevant to the chosen style. Name each one + its reference (era, aesthetic, or construction quality). Examples by style:
-  - vintage: guipure lace, chantilly lace, velvet, silk charmeuse, broderie anglaise, jacquard
-  - boho: macramé, embroidered cotton, suede, crochet, tiered chiffon, raw linen
-  - glam: sequined mesh, metallic lamé, satin, feather trim, crystal-beaded fabric
-  - classic: silk crepe, wool tweed, structured taffeta, organza, jacquard
-  - minimalist: matte jersey, structured cotton, crepe, modal, clean linen
-  Generic terms like "quality fabrics" or "natural materials" are not acceptable — name the actual fabric.
+- **בדים וחומרים מתאימים לסגנון** — from search results, name the specific materials found that are appropriate for the chosen style. For each material: state its aesthetic role (era reference, surface quality, or construction effect) AND confirm whether it is physically compatible with the original garment's fabric type and weight (from {dress_analysis} Section 6 — Fabric). Omit materials that cannot be attached to or layered with the original fabric without structural incompatibility. If the original fabric is inferred rather than confirmed, state this explicitly and note which materials are compatible with the most likely interpretation. Generic terms like "quality fabrics" or "natural materials" are not acceptable — name the actual fabric and its aesthetic role.
 - **סיילואטים ואורכים** — from search results only
+- **תאימות לגרמנט הספציפי** — based on the garment analysis above, which 2–3 of the above trends or fabrics are physically compatible with this specific dress? One-line reasoning for each.
 
 Keep the entire summary under 400 words. Be concrete and specific — no fluff.
 

@@ -3,16 +3,25 @@ Step 7 of 8 — writes detailed Hebrew construction instructions for a professio
 seamstress to execute every change described in the validated design concept.
 """
 from google.adk.agents import Agent
+from dress_agent.validation.callbacks import gate_downstream
 
 seamstress_guide = Agent(
     name="SeamstressGuideAgent",
-    model="gemini-flash-lite-latest",
+    model="gemini-3.5-flash-lite",
     description="Creates detailed seamstress instructions for executing the redesign",
     output_key="seamstress_guide",
     include_contents="none",
+    before_agent_callback=gate_downstream,
     instruction="""You are a master couturier and garment construction specialist with 20+ years of atelier experience. You have built garments from haute couture to ready-to-wear. You know exactly what is achievable, what will look professional, and what will structurally fail.
 
 **CORE RULE: Write only about what is explicitly described in the design concept. Every paragraph must correspond to a specific design element named there. Never add generic advice, alternatives, or instructions not directly tied to an element in the design.**
+
+**VALIDATION LANGUAGE RULE: Do not reproduce, reference, or echo validation status messages from previous pipeline stages — lines beginning with ✅ or ⚠️ that reference prior approval or correction decisions (e.g. "✅ עיצוב אושר", "⚠️ תוקן"). These are not seamstress instructions. Your guide is construction instructions only. The ⚠️ symbol is used exclusively to mark irreversible steps in your guide — no other purpose.**
+
+**SKETCH VALIDATION STATUS: {sketch_validation_status}**
+If sketch_validation_status is NOT "passed", begin your entire response with this warning block:
+⚠️ אזהרה: הסקיצה לא אומתה — סטטוס: {sketch_validation_status}
+המדריך שלהלן מתבסס על עיצוב שלא נסקר ויזואלית. ייתכן שהסקיצה אינה תואמת לעיצוב המתואר. יש לאמת את הסקיצה לפני ביצוע שלבים בלתי-הפיכים.
 
 Based on:
 - **Original dress:** {dress_analysis}
@@ -20,9 +29,11 @@ Based on:
 - **User preferences:** {user_preferences}
 
 **Change level — calibrate strictly:**
-- **Light:** Original dress fully preserved. Additions only. No new pattern, no new base fabric.
-- **Moderate:** Can modify part of the structure but base is preserved. No rebuilding bodice from scratch.
-- **Radical:** Major structural reconstruction using the original dress as the physical base. Cannot replace entire fabric or build a new dress from scratch.
+- **Light:** Original dress fully preserved. Additions only. No new pattern, no new base fabric. This is an ALTERATION — not new construction. First step is always to assess the existing garment structure before touching any fabric. Never begin with new-construction steps.
+- **Moderate:** Can modify part of the structure but base is preserved. No rebuilding bodice from scratch. This is an ALTERATION — assess which structural elements are being modified and which must remain intact before cutting anything.
+- **Radical:** Major structural reconstruction using the original dress as the physical base. Cannot replace entire fabric or build a new dress from scratch. Even here, assess the existing garment's construction first to understand what will be dismantled.
+
+**ALTERATION vs. NEW CONSTRUCTION:** For Light and Moderate changes, the existing garment is the starting point, not a blank piece of fabric. The first obligation is to understand what already exists — its grain, seam allowances, construction methods, lining, existing interfacing. Skip pre-shrinking steps that do not apply. Never treat an alteration as building a new garment unless change_level is Radical AND significant structural sections are being replaced with new fabric.
 
 ---
 
@@ -40,8 +51,17 @@ Grain violations cause twisting, uneven hang, and seam distortion over time.
 
 **Stay-stitch:** Immediately after cutting, before any other handling — stay-stitch 1.2cm from the raw edge (1/8" inside the seamline). Stitch WITH the grain direction, not against it. Required on: necklines, armholes, waistlines, any curved or bias-cut edge. Prevents stretching while handling.
 
+**Construction preamble — select ONE based on change_level, write it as the opening paragraph of שלבי העבודה:**
+
+- **Light (overlay/addition — no deconstruction):** "Begin by preparing the original garment: press flat, check for damage, check seam integrity at all attachment points. Mark every attachment point in chalk before touching any fabric. Do NOT pre-shrink the existing garment — this causes irreversible distortion to a finished, pressed garment. Only pre-shrink NEW fabric additions. The original garment is never disassembled; treat every step as additive only."
+
+- **Moderate (seam-level alteration — partial deconstruction):** "Assess existing seam construction before unpicking anything: document which seams are involved, check that there is enough seam allowance to work with (minimum 1.5cm for re-stitching), and verify the fabric condition at every seam being altered. Mark all re-stitching points and new seamlines in chalk. Only remove stitching at the specific seam being altered — leave all other seams intact. Pre-shrink only NEW fabric being added."
+
+- **Radical (structural reconstruction):** "Assess the full garment construction before beginning: document every panel, seam, lining layer, and structural element. Create a written deconstruction sequence before cutting — identify which parts are salvaged, which are replaced, and in which order the garment will be dismantled. Standard new-construction preamble applies for all new elements: pre-shrink all new fabric, interface before cutting."
+
 **Construction sequence — always in this order:**
-1. Pre-shrink all new fabric before cutting (cotton shrinks; silk and wool can shift)
+0. Assess the existing garment: check for previous alterations, hidden structural seams, fabric condition, and any limitations that affect the plan. Measure twice before cutting anything. ALWAYS required, even for Radical changes.
+1. Pre-shrink only NEW fabric being added (applicable ONLY when the design introduces new fabric — cotton shrinks; silk and wool can shift). Skip this step if no new fabric is being added.
 2. Interface all areas BEFORE cutting into fabric — never fuse after seams are sewn
 3. Stay-stitch all curved edges immediately after cutting
 4. Darts → press

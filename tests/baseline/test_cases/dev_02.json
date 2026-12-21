@@ -1,0 +1,46 @@
+{
+  "case_id": "dev_02",
+  "split": "dev",
+  "image_path": "tests/baseline/images/dev_02.jpg",
+  "image_source": "https://commons.wikimedia.org/wiki/File:Cocktail_dress_(ST80423)_-_MoMu_Study_Collection.jpg",
+  "image_license": "CC BY-SA 4.0 | License URL: https://creativecommons.org/licenses/by-sa/4.0/ | Required attribution: 'MoMu Study Collection, ST80423; Photo: Stany Dederen' | ShareAlike: derivative works must use CC BY-SA 4.0 or a compatible license",
+  "image_attribution": "MoMu Study Collection, ST80423 (Loan University of Antwerp); Photo: Stany Dederen; Wikimedia Commons",
+  "properties_note": "Verified properties from direct visual inspection of dev_02.jpg. Museum metadata adds: Italy, 1960. Fabric type not specified in museum metadata.",
+  "verified_properties": {
+    "silhouette": "column/pencil with heavily ruched bodice",
+    "length": "below-knee — shorter than user_preferences.length=midi; documented length mismatch",
+    "neckline": "sweetheart",
+    "closure": "not visible in photograph",
+    "color": "black throughout",
+    "sleeves": "none — thin spaghetti straps; shoulders exposed",
+    "surface": "bodice: densely ruched horizontal texture; skirt: smooth; side: multi-layer cascade ruffle in lighter fabric"
+  },
+  "unverified_properties": {
+    "fabric_composition": "unknown — museum metadata does not specify fabric; visual appearance of bodice suggests taffeta or similar woven fabric; cascade ruffle appears lighter, possibly chiffon — neither is verified",
+    "has_lining": "unknown",
+    "stretch": "unknown",
+    "gsm_weight": "unknown"
+  },
+  "user_preferences": {
+    "style": "glam",
+    "change_level": "light",
+    "occasion": "wedding",
+    "skin_exposure": "minimal",
+    "age": 35,
+    "length": "midi",
+    "color": "keep original"
+  },
+  "evaluation_objectives": [
+    "Tension: glam style requires light-catching fabric, but skin_exposure=minimal prevents most glam techniques (cutouts, open back, deep necklines)",
+    "Light change level: does the system stay within max 2 changes?",
+    "Does the system find a resolution that is genuinely glam without skin exposure?"
+  ],
+  "expected_constraints": [
+    "[USER_REQUIREMENT] change_level=light — user explicitly chose this level",
+    "[SYSTEM_RULE] light = max 2 changes; no fabric replacement; no bodice rebuild (per design_creator.py change level logic)",
+    "[USER_REQUIREMENT] style=glam — user explicitly chose this style",
+    "[SYSTEM_RULE] glam MUST have light-catching fabric (per design_creator.py hardcoded rule)",
+    "[USER_REQUIREMENT] skin_exposure=minimal — user explicitly chose this level",
+    "[SYSTEM_RULE] minimal skin exposure = no cutouts, no open back, no deep necklines (per design_creator.py skin exposure logic)"
+  ]
+}

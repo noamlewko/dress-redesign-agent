@@ -117,6 +117,12 @@ color_input = ""
 if color_choice == "שני את הצבע":
     color_input = st.text_input("לאיזה צבע?", placeholder="לבן, אדום בורדו, שחור...")
 
+use_hybrid = st.checkbox(
+    "🖼️ השתמשי בתמונה המקורית ליצירת הסקיצה (מומלץ — שומר על זהות הגרמנט)",
+    value=True,
+    help="כאשר מופעל, הסקיצה נוצרת מתוך תמונת הגרמנט המקורית + הוראות העיצוב. כאשר כבוי, הסקיצה נוצרת מהוראות טקסט בלבד.",
+)
+
 st.divider()
 
 ready = bool(uploaded_file)
@@ -157,6 +163,12 @@ if run_btn and uploaded_file:
     run_id = str(uuid.uuid4())
     sketch_filename = f"output/sketch_{run_id}.png"
 
+    # Save original image to disk so the two-image sketch validator can read it
+    Path("output").mkdir(exist_ok=True)
+    ext = mime_type.split("/")[-1].replace("jpeg", "jpg")
+    original_image_path = f"output/original_{run_id}.{ext}"
+    Path(original_image_path).write_bytes(image_bytes)
+
     session_service = InMemorySessionService()
     session = asyncio.run(session_service.create_session(
         app_name="dress_agent",
@@ -187,6 +199,8 @@ if run_btn and uploaded_file:
         "design_concept": "",
         "final_design_concept": "",
         "sketch_path": sketch_filename,
+        "original_image_path": original_image_path,
+        "generation_approach": "hybrid" if use_hybrid else "text_only",
         "seamstress_guide": "",
         "current_date": datetime.now().strftime("%B %Y"),
         "current_year": str(datetime.now().year),
