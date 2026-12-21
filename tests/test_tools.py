@@ -2367,3 +2367,155 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DC-01: SELECTED criteria reorder — aesthetic priority ────────────────────
+
+
+class TestDesignCreatorDC01:
+    """Offline source-level regression tests for DC-01: SELECTED criteria reorder.
+
+    DC-01 moves AESTHETIC DESIRABILITY to position (1) in the SELECTED rationale
+    and converts CHANGE_LEVEL FIT to a hard eliminatory constraint (position 3).
+    All existing modification constraints, model, and format must be preserved.
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    # ── DC-01: new selection logic ────────────────────────────────────────────
+
+    def test_aesthetic_desirability_is_criterion_1_in_selected(self):
+        """DC-01: AESTHETIC DESIRABILITY must appear as criterion (1) in the SELECTED rationale."""
+        content = self._content()
+        assert "(1) AESTHETIC DESIRABILITY" in content, (
+            "DC-01: AESTHETIC DESIRABILITY must be criterion (1)"
+        )
+
+    def test_change_level_fit_is_criterion_3_in_selected(self):
+        """DC-01: CHANGE_LEVEL FIT must be demoted to criterion (3) as a hard constraint."""
+        content = self._content()
+        assert "(3) CHANGE_LEVEL FIT" in content, (
+            "DC-01: CHANGE_LEVEL FIT must be criterion (3)"
+        )
+
+    def test_aesthetic_desirability_comes_before_change_level_fit(self):
+        """DC-01: Position of AESTHETIC DESIRABILITY (1) must precede CHANGE_LEVEL FIT (3)."""
+        content = self._content()
+        aes_pos = content.find("(1) AESTHETIC DESIRABILITY")
+        clf_pos = content.find("(3) CHANGE_LEVEL FIT")
+        assert aes_pos != -1, "AESTHETIC DESIRABILITY (1) not found"
+        assert clf_pos != -1, "CHANGE_LEVEL FIT (3) not found"
+        assert aes_pos < clf_pos, (
+            f"AESTHETIC DESIRABILITY must precede CHANGE_LEVEL FIT "
+            f"(aes at {aes_pos}, clf at {clf_pos})"
+        )
+
+    def test_pre_selection_eliminate_instruction_present(self):
+        """DC-01: Instruction to eliminate change_level violators before selecting must be present."""
+        content = self._content()
+        assert "eliminate any direction" in content, (
+            "DC-01: pre-selection elimination instruction required"
+        )
+
+    def test_pre_selection_eligibility_includes_feasibility(self):
+        """DC-01: Feasibility must be a mandatory eligibility condition in the pre-selection gate."""
+        content = self._content()
+        # The gate text must list feasibility as a hard eliminatory condition
+        gate_start = content.find("Before choosing: eliminate")
+        gate_end = content.find("Among remaining eligible", gate_start)
+        assert gate_start != -1, "Pre-selection eligibility gate not found"
+        assert gate_end != -1, "Eligibility gate closing sentence not found"
+        gate_text = content[gate_start:gate_end].lower()
+        assert "feasibility" in gate_text, (
+            "DC-01: Feasibility must appear in the pre-selection eligibility gate"
+        )
+
+    def test_pre_selection_eligibility_includes_user_constraints(self):
+        """DC-01: User constraints (skin exposure, occasion) must be a mandatory eligibility condition."""
+        content = self._content()
+        gate_start = content.find("Before choosing: eliminate")
+        gate_end = content.find("Among remaining eligible", gate_start)
+        assert gate_start != -1, "Pre-selection eligibility gate not found"
+        gate_text = content[gate_start:gate_end].lower()
+        assert "user constraint" in gate_text or "skin exposure" in gate_text, (
+            "DC-01: User constraints must appear in the pre-selection eligibility gate"
+        )
+
+    def test_pre_selection_selects_highest_aesthetic_among_eligible(self):
+        """DC-01: Post-elimination selection must maximize aesthetic desirability, not compliance."""
+        content = self._content()
+        assert "highest aesthetic desirability" in content, (
+            "DC-01: eligibility gate must direct selection toward highest aesthetic desirability"
+        )
+
+    # ── DC-01: existing constraints preserved ────────────────────────────────
+
+    def test_light_max_two_changes_constraint_preserved(self):
+        """DC-01 must not remove the Maximum 2 changes constraint for light."""
+        content = self._content()
+        assert "Maximum 2 changes" in content, (
+            "Light modification limit 'Maximum 2 changes' must be preserved"
+        )
+
+    def test_light_original_recognizable_constraint_preserved(self):
+        """DC-01 must not remove the 'original dress must still be clearly recognizable' constraint."""
+        content = self._content()
+        assert "clearly recognizable" in content, (
+            "Light constraint: original must remain recognizable"
+        )
+
+    def test_radical_original_as_foundation_constraint_preserved(self):
+        """DC-01 must not remove the radical constraint: original dress is still the foundation."""
+        content = self._content()
+        assert "original dress must still be the foundation" in content, (
+            "Radical constraint: original dress as foundation must be preserved"
+        )
+
+    def test_exploration_still_requires_3_directions(self):
+        """DC-01 must not remove the requirement for 3 directions in EXPLORATION."""
+        from dress_agent.sub_agents.design_creator import design_creator
+        assert "Direction A" in design_creator.instruction
+        assert "Direction B" in design_creator.instruction
+        assert "Direction C" in design_creator.instruction
+
+    def test_garment_asset_still_criterion_2(self):
+        """GARMENT ASSET must remain at position (2) in the SELECTED rationale."""
+        content = self._content()
+        assert "(2) GARMENT ASSET" in content, (
+            "GARMENT ASSET must be criterion (2)"
+        )
+
+    def test_feasibility_still_criterion_4(self):
+        """FEASIBILITY must remain at position (4) in the SELECTED rationale."""
+        content = self._content()
+        assert "(4) FEASIBILITY" in content, (
+            "FEASIBILITY must be criterion (4)"
+        )
+
+    def test_model_unchanged(self):
+        """DC-01 must not change the model — gemini-2.5-flash only."""
+        content = self._content()
+        assert 'model="gemini-2.5-flash"' in content
+
+    def test_no_new_rigid_aesthetic_formulas(self):
+        """DC-01 must not introduce new mandatory fabric or style formulas."""
+        content = self._content()
+        # The original formula removals (P1-03) must still hold
+        assert "Always valid" not in content
+        assert "the fabric MUST catch light" not in content
+        assert "the fabric must feel handcrafted" not in content
+
+    def test_exploration_block_format_preserved(self):
+        """EXPLORATION block format markers must be preserved."""
+        from dress_agent.sub_agents.design_creator import design_creator
+        assert "[EXPLORATION]" in design_creator.instruction
+        assert "[END EXPLORATION]" in design_creator.instruction
+
+    def test_design_self_check_still_present(self):
+        """DESIGN SELF-CHECK section must still be present and require EXPLORATION block check."""
+        from dress_agent.sub_agents.design_creator import design_creator
+        assert "DESIGN SELF-CHECK" in design_creator.instruction
+        assert "EXPLORATION" in design_creator.instruction

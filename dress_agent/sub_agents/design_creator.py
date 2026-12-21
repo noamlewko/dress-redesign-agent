@@ -56,10 +56,17 @@ Direction A — [label]: [1–2 sentences: what is the central design move and w
 Direction B — [label]: [1–2 sentences]
 Direction C — [label]: [1–2 sentences]
 
+Before choosing: eliminate any direction that fails any of the following eligibility conditions — these are hard constraints, not trade-offs:
+- Change level: the structural scope must fit within the stated change_level
+- Feasibility: the core intervention must be achievable on this specific fabric by a skilled home seamstress
+- User constraints: the direction must comply with stated skin exposure preference and occasion requirements
+
+Among remaining eligible directions, select the one with the highest aesthetic desirability for this specific person and garment.
+
 SELECTED: Direction [X] — Reason: [brief rationale covering four points:
-(1) CHANGE_LEVEL FIT — does the visual impact of this direction match the stated change_level? For radical: state why this produces a visually unmistakable difference from the original garment. For moderate: state the scope of structural modification. For light: confirm the original remains clearly recognizable. If this direction is more conservative than the change_level permits, state explicitly why a bolder alternative was not chosen.
+(1) AESTHETIC DESIRABILITY — why is this the most wearable and fashionable result for this specific person and garment? What makes it feel like a genuine design choice — specific to this garment — rather than a generic add-on?
 (2) GARMENT ASSET — does it engage at least one property from Section 9 (Distinctive features) in a non-trivial way?
-(3) AESTHETIC DESIRABILITY — why is this the most wearable and sophisticated result for this specific person?
+(3) CHANGE_LEVEL FIT — confirm this direction fits the stated change_level. For radical: state why this produces a visually unmistakable difference from the original. For moderate: state the scope of structural modification. For light: confirm the original remains clearly recognizable.
 (4) FEASIBILITY — is the core intervention achievable on this specific fabric?]
 [END EXPLORATION]
 ```
