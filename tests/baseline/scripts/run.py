@@ -139,7 +139,7 @@ def build_full_initial_state(case_data: dict, now=None) -> dict:
         now = datetime.now()
     return {
         "user_preferences": format_preferences(case_data.get("user_preferences", {})),
-        "current_date": now.strftime("%Y-%m-%d"),
+        "current_date": now.strftime("%B %Y"),
         "current_year": str(now.year),
         GENERATION_APPROACH_KEY: case_data.get(GENERATION_APPROACH_KEY, DEFAULT_GENERATION_APPROACH),
     }

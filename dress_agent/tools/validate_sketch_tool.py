@@ -147,7 +147,13 @@ def _load_original_image(tool_context: ToolContext) -> tuple:
     if not p.exists():
         return None, None
     try:
-        mime = "image/jpeg" if str(p).lower().endswith((".jpg", ".jpeg")) else "image/png"
+        p_lower = str(p).lower()
+        if p_lower.endswith((".jpg", ".jpeg")):
+            mime = "image/jpeg"
+        elif p_lower.endswith(".webp"):
+            mime = "image/webp"
+        else:
+            mime = "image/png"
         return p.read_bytes(), mime
     except OSError:
         return None, None

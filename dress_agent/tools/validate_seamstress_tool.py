@@ -100,7 +100,11 @@ def validate_seamstress_guide(tool_context: ToolContext) -> str:
             ),
         )
 
-        result = check_response.text.strip()
+        raw_check = check_response.text
+        if not raw_check or not raw_check.strip():
+            result = "[validation error: model returned empty response]"
+        else:
+            result = raw_check.strip()
 
         if result.upper() == "APPROVED":
             tool_context.state["seamstress_validation"] = "Guide matches design."
@@ -119,8 +123,10 @@ def validate_seamstress_guide(tool_context: ToolContext) -> str:
                     guide=guide,
                 ),
             )
-            guide = fix_response.text.strip()
-            tool_context.state["seamstress_guide"] = guide
+            fixed_text = fix_response.text
+            if fixed_text and fixed_text.strip():
+                guide = fixed_text.strip()
+                tool_context.state["seamstress_guide"] = guide
 
     tool_context.state["seamstress_validation_status"] = "failed"
     tool_context.state["seamstress_validation"] = f"Validation failed. Remaining issues: {last_issues}"

@@ -2153,3 +2153,217 @@ class TestBehavioralIntegrationSessionPlumbing:
         # Both keys must survive — no partial state loss
         assert session.state.get("original_image_path") == str(fake_jpg)
         assert session.state.get("other_key") == "other_val"
+
+
+# ── S-01: Seamstress validation — empty / None model response handling ────────
+
+
+class TestSeamstressValidationEmptyResponse:
+    """Regression tests for S-01: empty or None model responses cannot be approved,
+    and an empty fix response must not overwrite the existing guide with blank text."""
+
+    _GUIDE = "1. Pre-shrink fabric. 2. Interface. 3. Mark darts."
+    _CONCEPT = "PRESERVE: hemline, A-line silhouette\nADD: lace trim at hem"
+    _PREFS = "vintage midi"
+
+    def _make_context(self):
+        return MockToolContext(state={
+            "seamstress_guide": self._GUIDE,
+            "final_design_concept": self._CONCEPT,
+            "user_preferences": self._PREFS,
+        })
+
+    def _resp(self, text):
+        r = MagicMock()
+        r.text = text
+        return r
+
+    def test_none_check_response_text_does_not_set_passed(self):
+        """None .text on check response → loop exhausted → status 'failed', not 'passed'."""
+        from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide
+
+        ctx = self._make_context()
+        with patch("dress_agent.tools.validate_seamstress_tool.genai.Client") as MockClient:
+            MockClient.return_value.models.generate_content.return_value = self._resp(None)
+            validate_seamstress_guide(tool_context=ctx)
+
+        assert ctx.state.get("seamstress_validation_status") == "failed"
+        assert ctx.state.get("seamstress_validation_status") != "passed"
+
+    def test_empty_string_check_response_does_not_set_passed(self):
+        """Empty string .text on check response → loop exhausted → status 'failed'."""
+        from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide
+
+        ctx = self._make_context()
+        with patch("dress_agent.tools.validate_seamstress_tool.genai.Client") as MockClient:
+            MockClient.return_value.models.generate_content.return_value = self._resp("   ")
+            validate_seamstress_guide(tool_context=ctx)
+
+        assert ctx.state.get("seamstress_validation_status") == "failed"
+
+    def test_empty_fix_response_does_not_overwrite_guide(self):
+        """When the fix response returns empty text, the existing guide must be retained."""
+        from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide, MAX_ATTEMPTS
+
+        ctx = self._make_context()
+        issue_text = "MISSING: Construction steps for added lace trim at hem."
+        # Side-effect sequence: for each attempt, one check call + one fix call (except last attempt)
+        # MAX_ATTEMPTS=3: check, fix, check, fix, check → 5 calls total
+        side_effects = []
+        for _ in range(MAX_ATTEMPTS - 1):
+            side_effects.append(self._resp(issue_text))   # check: has issues
+            side_effects.append(self._resp(""))            # fix: empty → keep guide
+        side_effects.append(self._resp(issue_text))        # final check: still issues
+
+        with patch("dress_agent.tools.validate_seamstress_tool.genai.Client") as MockClient:
+            MockClient.return_value.models.generate_content.side_effect = side_effects
+            validate_seamstress_guide(tool_context=ctx)
+
+        assert ctx.state["seamstress_guide"] == self._GUIDE, (
+            "Guide must not be replaced with an empty string when fix response is empty"
+        )
+        assert ctx.state["seamstress_validation_status"] == "failed"
+
+    def test_whitespace_only_fix_response_does_not_overwrite_guide(self):
+        """Whitespace-only fix response must also not overwrite the existing guide."""
+        from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide, MAX_ATTEMPTS
+
+        ctx = self._make_context()
+        issue_text = "MISSING: lace trim instructions."
+        side_effects = []
+        for _ in range(MAX_ATTEMPTS - 1):
+            side_effects.append(self._resp(issue_text))
+            side_effects.append(self._resp("   \n   "))
+        side_effects.append(self._resp(issue_text))
+
+        with patch("dress_agent.tools.validate_seamstress_tool.genai.Client") as MockClient:
+            MockClient.return_value.models.generate_content.side_effect = side_effects
+            validate_seamstress_guide(tool_context=ctx)
+
+        assert ctx.state["seamstress_guide"] == self._GUIDE
+        assert ctx.state["seamstress_validation_status"] == "failed"
+
+    def test_approved_on_first_attempt_still_works_normally(self):
+        """Regression guard: a normal APPROVED response must still set status 'passed'."""
+        from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide
+
+        ctx = self._make_context()
+        with patch("dress_agent.tools.validate_seamstress_tool.genai.Client") as MockClient:
+            MockClient.return_value.models.generate_content.return_value = self._resp("APPROVED")
+            result = validate_seamstress_guide(tool_context=ctx)
+
+        assert ctx.state["seamstress_validation_status"] == "passed"
+        assert "approved" in result.lower()
+
+
+# ── S-02: Pipeline step order — AGENT_STEPS must match pipeline ───────────────
+
+
+class TestPipelineStepOrder:
+    """Regression tests for S-02: AGENT_STEPS in app.py must reflect the actual
+    pipeline order defined in dress_agent/agent.py."""
+
+    _APP_PY = Path(__file__).parent.parent / "app.py"
+    _AGENT_PY = Path(__file__).parent.parent / "dress_agent" / "agent.py"
+
+    def test_dress_analyzer_before_trend_researcher_in_agent_steps(self):
+        """DressAnalyzerAgent must appear before TrendResearchAgent in AGENT_STEPS."""
+        content = self._APP_PY.read_text(encoding="utf-8")
+        dress_pos = content.find('"DressAnalyzerAgent"')
+        trend_pos = content.find('"TrendResearchAgent"')
+        assert dress_pos != -1, "DressAnalyzerAgent not found in app.py"
+        assert trend_pos != -1, "TrendResearchAgent not found in app.py"
+        assert dress_pos < trend_pos, (
+            "AGENT_STEPS: DressAnalyzerAgent must appear before TrendResearchAgent "
+            f"(dress at char {dress_pos}, trend at char {trend_pos})"
+        )
+
+    def test_agent_steps_pipeline_order_matches_agent_py(self):
+        """The pipeline order documented in agent.py docstring must match AGENT_STEPS."""
+        agent_content = self._AGENT_PY.read_text(encoding="utf-8")
+        # agent.py docstring states the canonical order
+        assert "DressAnalyzerAgent → TrendResearchAgent" in agent_content, (
+            "agent.py docstring must reflect DressAnalyzer → TrendResearcher order"
+        )
+
+
+# ── S-03: Image MIME type detection ──────────────────────────────────────────
+
+
+class TestImageMimeType:
+    """Regression tests for S-03: images must be sent with the correct MIME type.
+    Before the fix, .webp files were sent as image/png."""
+
+    def test_jpg_returns_image_jpeg(self):
+        from dress_agent.tools.imagen_tool import _image_mime_type
+        assert _image_mime_type("garment.jpg") == "image/jpeg"
+
+    def test_jpeg_extension_returns_image_jpeg(self):
+        from dress_agent.tools.imagen_tool import _image_mime_type
+        assert _image_mime_type("garment.jpeg") == "image/jpeg"
+
+    def test_png_returns_image_png(self):
+        from dress_agent.tools.imagen_tool import _image_mime_type
+        assert _image_mime_type("garment.png") == "image/png"
+
+    def test_webp_returns_image_webp(self):
+        from dress_agent.tools.imagen_tool import _image_mime_type
+        assert _image_mime_type("garment.webp") == "image/webp"
+
+    def test_uppercase_extensions_handled(self):
+        from dress_agent.tools.imagen_tool import _image_mime_type
+        assert _image_mime_type("garment.JPG") == "image/jpeg"
+        assert _image_mime_type("garment.WEBP") == "image/webp"
+        assert _image_mime_type("garment.PNG") == "image/png"
+
+    def test_load_original_image_returns_webp_mime_for_webp_file(self, tmp_path):
+        """_load_original_image must return image/webp for .webp files, not image/png."""
+        from dress_agent.tools.validate_sketch_tool import _load_original_image
+
+        webp_file = tmp_path / "garment.webp"
+        webp_file.write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+        ctx = MockToolContext(state={"original_image_path": str(webp_file)})
+
+        image_bytes, mime = _load_original_image(ctx)
+
+        assert mime == "image/webp", f"Expected image/webp for .webp file, got {mime!r}"
+        assert image_bytes is not None
+
+    def test_hybrid_generation_sends_webp_mime_type(self, tmp_path):
+        """generate_dress_sketch_hybrid must pass image/webp for .webp garment files."""
+        from dress_agent.tools.imagen_tool import generate_dress_sketch_hybrid
+
+        fake_webp = tmp_path / "garment.webp"
+        fake_webp.write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 fake")
+
+        mock_response = _make_mock_image_response(b"\x89PNG\r\n")
+        ctx = MockToolContext(state={
+            "original_image_path": str(fake_webp),
+            "sketch_path": "output/sketch.png",
+        })
+
+        with patch("dress_agent.tools.imagen_tool.genai.Client") as MockClient, \
+             patch("dress_agent.tools.imagen_tool.os.makedirs"), \
+             patch("builtins.open", create=True) as mock_open_patch:
+            mock_generate = MockClient.return_value.models.generate_content
+            mock_generate.return_value = mock_response
+            mock_open_patch.return_value.__enter__ = lambda s: s
+            mock_open_patch.return_value.__exit__ = MagicMock(return_value=False)
+            mock_open_patch.return_value.write = MagicMock()
+
+            generate_dress_sketch_hybrid(
+                image_prompt="Red midi dress with lace trim",
+                preserve_description="A-line silhouette, red base color",
+                modify_description="Add lace trim at hem",
+                add_description="Lace trim",
+                remove_description="None",
+                tool_context=ctx,
+            )
+
+        from google.genai import types
+        contents = mock_generate.call_args.kwargs["contents"]
+        image_parts = [p for p in contents if isinstance(p, types.Part) and p.inline_data is not None]
+        assert len(image_parts) == 1
+        assert image_parts[0].inline_data.mime_type == "image/webp", (
+            f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
+        )

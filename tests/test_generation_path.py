@@ -297,3 +297,44 @@ class TestProductionRegenerationPath:
 
         # validation passed after correction
         assert tc.state.get("sketch_validation_status") == "passed"
+
+
+# ── S-04: current_date format consistency ────────────────────────────────────
+
+
+class TestCurrentDateFormat:
+    """Regression tests for S-04: run.py and app.py must use the same current_date format.
+
+    Both must use strftime('%B %Y') so that TrendResearchAgent receives the same
+    date string in baseline evaluation runs and in production."""
+
+    _APP_PY = Path(__file__).parent.parent / "app.py"
+
+    def test_build_full_initial_state_uses_month_year_format(self):
+        """build_full_initial_state() must produce 'Month YYYY', e.g. 'December 2026'."""
+        import re
+        state = build_full_initial_state({})
+        date_str = state["current_date"]
+        assert re.match(r"^[A-Z][a-z]+ \d{4}$", date_str), (
+            f"current_date must be 'Month YYYY' format (e.g. 'December 2026'), got: {date_str!r}"
+        )
+
+    def test_app_py_uses_percent_B_percent_Y_format(self):
+        """app.py must use strftime('%B %Y') for current_date — same as run.py."""
+        content = self._APP_PY.read_text(encoding="utf-8")
+        assert '"%B %Y"' in content or "'%B %Y'" in content, (
+            "app.py must use strftime('%B %Y') for current_date to match run.py"
+        )
+
+    def test_run_py_does_not_use_iso_date_format_for_current_date(self):
+        """run.py must not use '%Y-%m-%d' for current_date (ISO format divergence fix)."""
+        import sys
+        run_py_path = Path(__file__).parent / "baseline" / "scripts" / "run.py"
+        content = run_py_path.read_text(encoding="utf-8")
+        # Find the current_date assignment in build_full_initial_state
+        start = content.find("def build_full_initial_state(")
+        end = content.find("\ndef ", start + 1)
+        fn_body = content[start:end] if end != -1 else content[start:]
+        assert '"%Y-%m-%d"' not in fn_body and "'%Y-%m-%d'" not in fn_body, (
+            "run.py build_full_initial_state must not use ISO date format for current_date"
+        )

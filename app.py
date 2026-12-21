@@ -37,8 +37,8 @@ st.markdown("""
 
 # ── Agent labels for progress display ───────────────────────────────────────
 AGENT_STEPS = [
-    ("TrendResearchAgent",   "🔍 מחפש טרנדי אופנה עדכניים..."),
     ("DressAnalyzerAgent",   "🔬 מנתח את השמלה..."),
+    ("TrendResearchAgent",   "🔍 מחפש טרנדי אופנה עדכניים..."),
     ("DesignCreatorAgent",   "✏️  יוצר קונספט עיצוב חדש..."),
     ("DesignValidatorAgent", "🔎 בודק ומתקן את העיצוב..."),
     ("ImageGeneratorAgent",  "🎨 מייצר סקיצה..."),

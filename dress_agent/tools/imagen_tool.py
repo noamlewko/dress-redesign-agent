@@ -86,6 +86,16 @@ def _extract_design_params(design_concept: str) -> dict:
     }
 
 
+def _image_mime_type(path) -> str:
+    """Return the correct MIME type for a garment image based on file extension."""
+    p = str(path).lower()
+    if p.endswith((".jpg", ".jpeg")):
+        return "image/jpeg"
+    if p.endswith(".webp"):
+        return "image/webp"
+    return "image/png"
+
+
 def _hybrid_path(base_path: str) -> str:
     """Compute the hybrid sketch output path without double-suffixing on retry.
 
@@ -219,7 +229,7 @@ def generate_dress_sketch_with_reference(
         tool_context.state["image_generation_status"] = "failed"
         return f"Reference-image generation failed: file not found at {image_path}"
 
-    mime = "image/jpeg" if str(image_path).lower().endswith((".jpg", ".jpeg")) else "image/png"
+    mime = _image_mime_type(image_path)
     image_bytes = image_path.read_bytes()
 
     prompt = (
@@ -291,7 +301,7 @@ def generate_dress_sketch_hybrid(
         tool_context.state["image_generation_status"] = "failed"
         return f"Hybrid generation failed: file not found at {image_path}"
 
-    mime = "image/jpeg" if str(image_path).lower().endswith((".jpg", ".jpeg")) else "image/png"
+    mime = _image_mime_type(image_path)
     image_bytes = image_path.read_bytes()
 
     prompt = (
