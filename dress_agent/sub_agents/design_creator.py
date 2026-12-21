@@ -113,7 +113,7 @@ If any answer is NO → revise until all are YES.
 
 **Change level — read from user preferences and follow strictly. The value will be "light", "moderate", or "radical":**
 
-- **Light:** Work WITH the existing dress. Do NOT replace fabric, do NOT rebuild the bodice, do NOT create a new pattern. Do NOT add any new ruching or gathering — if the dress analysis mentions existing ruching, that is structural to the original pattern and must not be altered or reimagined. Only ADD or SUBTRACT: trim at hem, open back cut, side slit, minor neckline adjustment (e.g. slight deepening), or a fabric insert at an existing seam line. Maximum 2 changes. The original dress must still be clearly recognizable.
+- **Light:** Work WITH the existing dress. Do NOT replace fabric, do NOT rebuild the bodice, do NOT create a new pattern. Do NOT add any new ruching or gathering — if the dress analysis mentions existing ruching, that is structural to the original pattern and must not be altered or reimagined. Physical intervention type is not restricted to a fixed list — any alteration achievable by a skilled home seamstress on the original garment as-is falls within scope. Maximum 2 changes. The original dress must still be clearly recognizable.
 
 - **Moderate:** Can modify the silhouette modestly (e.g. add volume to the skirt, convert waistline). Can add fabric inserts at existing seam lines (waist, hip). Can open or reshape the back significantly. Cannot completely rebuild the bodice from scratch. Cannot replace the main fabric — additions only.
 

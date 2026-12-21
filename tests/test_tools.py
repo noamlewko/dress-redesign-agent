@@ -2367,3 +2367,105 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DC-04B: Restrictive list replacement ──────────────────────────────────────
+
+
+class TestDesignCreatorDC04B:
+    """Offline source-level checks for DC-04B: replace 'Only ADD or SUBTRACT' enumeration
+    with general physical modification boundaries.
+
+    Verifies:
+    - Enumeration removed; mechanism-freedom statement present
+    - Feasibility anchor (skilled home seamstress) present
+    - All safety constraints preserved (max 2, recognizable, fabric, pattern, ruching)
+    - No new enumerated alteration examples introduced
+    - DC-01, DC-02, DC-03, DC-04A changes absent
+    - Selection criteria unchanged
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    def _light_section(self):
+        content = self._content()
+        start = content.find("- **Light:**")
+        end = content.find("- **Moderate:**", start)
+        return content[start:end]
+
+    # ── Positive: enumeration replaced with mechanism freedom ─────────────────
+
+    def test_original_enumeration_removed(self):
+        """DC-04B: 'Only ADD or SUBTRACT: trim at hem' enumeration must be removed."""
+        assert "Only ADD or SUBTRACT: trim at hem" not in self._content()
+
+    def test_mechanism_freedom_present(self):
+        """DC-04B: Replacement must state intervention type is not restricted."""
+        assert "not restricted to a fixed list" in self._light_section()
+
+    def test_seamstress_achievability_present(self):
+        """DC-04B: Feasibility anchor 'skilled home seamstress' must be present."""
+        assert "skilled home seamstress" in self._light_section()
+
+    # ── Positive: preserved safety constraints ────────────────────────────────
+
+    def test_max_two_changes_preserved(self):
+        """DC-04B: 'Maximum 2 changes' must remain in the Light constraint."""
+        assert "Maximum 2 changes" in self._light_section()
+
+    def test_original_recognizability_preserved(self):
+        """DC-04B: 'clearly recognizable' must remain in the Light constraint."""
+        assert "clearly recognizable" in self._light_section()
+
+    def test_do_not_replace_fabric_preserved(self):
+        """DC-04B: Existing 'Do NOT replace fabric' constraint must be preserved."""
+        assert "Do NOT replace fabric" in self._light_section()
+
+    def test_do_not_rebuild_preserved(self):
+        """DC-04B: Existing 'do NOT rebuild the bodice' constraint must be preserved."""
+        assert "do NOT rebuild" in self._light_section()
+
+    def test_no_new_pattern_constraint_preserved(self):
+        """DC-04B: Prohibition on creating a new pattern must remain in Light constraint."""
+        assert "pattern" in self._light_section().lower()
+
+    def test_no_ruching_constraint_preserved(self):
+        """DC-04B: Prohibition on new ruching/gathering must remain in Light constraint."""
+        light = self._light_section()
+        assert "ruching" in light or "gathering" in light
+
+    # ── Defensive: no new restrictive enumeration introduced ──────────────────
+
+    def test_no_new_enumeration_in_replacement(self):
+        """DC-04B: Replacement must not introduce a new enumerated list of alteration types."""
+        light = self._light_section()
+        assert "Only ADD or SUBTRACT" not in light
+        assert "such as: " not in light
+
+    # ── Defensive: prior experiments absent ───────────────────────────────────
+
+    def test_dc01_eligibility_gate_absent(self):
+        """DC-04B: DC-01 eligibility gate must not be present on this branch."""
+        assert "eliminate any direction that fails" not in self._content()
+
+    def test_dc02_visibility_note_absent(self):
+        """DC-04B: DC-02 visible-change requirement must not be present on this branch."""
+        assert "not an invisible result" not in self._content()
+
+    def test_dc03_section11_bullet_absent(self):
+        """DC-04B: DC-03 Section 11 design potential bullet must not be present."""
+        content = self._content()
+        assert "Design potential" not in content or "Section 11" not in content
+
+    def test_dc04a_diversity_check_absent(self):
+        """DC-04B: DC-04A pre-exploration diversity check must not be present."""
+        assert "Before writing the EXPLORATION block, run this check" not in self._content()
+
+    # ── Defensive: preserved mechanics ────────────────────────────────────────
+
+    def test_selection_criteria_order_unchanged(self):
+        """DC-04B: SELECTED rationale must still open with (1) CHANGE_LEVEL FIT."""
+        assert "(1) CHANGE_LEVEL FIT" in self._content()
