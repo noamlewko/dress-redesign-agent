@@ -1,0 +1,125 @@
+{
+  "_note": "Generated offline. model_resolved is always 'unknown' — alias resolution requires a live API call.",
+  "snapshot_date": "2026-12-15T08:51:08.190938+00:00",
+  "git_revision": "28e1b9ccb74006e82cb263322fe0ec51c65be2d8",
+  "adk_version": "2.3.0",
+  "python_version": "3.12.13",
+  "pipeline_config_hash": "sha256:ab68ce82a4688817",
+  "agents": {
+    "TrendResearchAgent": {
+      "step": 1,
+      "file": "dress_agent/sub_agents/trend_researcher.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:2d43dd69da9d04ca",
+      "file_hash": "sha256:e0281ffdfee80526",
+      "include_contents_none": true,
+      "tools_configured": [
+        "google_search"
+      ]
+    },
+    "DressAnalyzerAgent": {
+      "step": 2,
+      "file": "dress_agent/sub_agents/dress_analyzer.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:7c976ec7f9b20442",
+      "file_hash": "sha256:2cc4173f294a02b0",
+      "include_contents_none": false,
+      "tools_configured": []
+    },
+    "DesignCreatorAgent": {
+      "step": 3,
+      "file": "dress_agent/sub_agents/design_creator.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:91d783fe764d3abe",
+      "file_hash": "sha256:be86f288b0eff8ff",
+      "include_contents_none": true,
+      "tools_configured": []
+    },
+    "DesignValidatorAgent": {
+      "step": 4,
+      "file": "dress_agent/sub_agents/design_validator.py",
+      "model_configured": "gemini-2.5-flash",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:ed8e186ef5bdda86",
+      "file_hash": "sha256:2d4caf3b02c724c0",
+      "include_contents_none": true,
+      "tools_configured": []
+    },
+    "ImageGeneratorAgent": {
+      "step": 5,
+      "file": "dress_agent/sub_agents/image_generator.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:1dd5b58a98d69d23",
+      "file_hash": "sha256:886a7599995b1af8",
+      "include_contents_none": true,
+      "tools_configured": [
+        "generate_dress_sketch"
+      ]
+    },
+    "SketchValidatorAgent": {
+      "step": 6,
+      "file": "dress_agent/sub_agents/sketch_validator.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:89b78964bf3c5af2",
+      "file_hash": "sha256:b5ed29de7be84a60",
+      "include_contents_none": true,
+      "tools_configured": [
+        "validate_sketch"
+      ]
+    },
+    "SeamstressGuideAgent": {
+      "step": 7,
+      "file": "dress_agent/sub_agents/seamstress_guide.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:ea31527a8de8c249",
+      "file_hash": "sha256:da28335888c5c7a1",
+      "include_contents_none": true,
+      "tools_configured": []
+    },
+    "SeamstressValidatorAgent": {
+      "step": 8,
+      "file": "dress_agent/sub_agents/seamstress_validator.py",
+      "model_configured": "gemini-flash-lite-latest",
+      "model_resolved": "unknown — alias resolution requires live API call",
+      "instruction_hash": "sha256:be53782cacd3374f",
+      "file_hash": "sha256:95387fca50b278a5",
+      "include_contents_none": true,
+      "tools_configured": [
+        "validate_seamstress_guide"
+      ]
+    }
+  },
+  "tools": {
+    "generate_dress_sketch": {
+      "file": "dress_agent/tools/imagen_tool.py",
+      "file_hash": "sha256:1300a6490688e85b",
+      "models_used": [
+        "gemini-3.1-flash-image"
+      ],
+      "max_attempts": null
+    },
+    "validate_sketch": {
+      "file": "dress_agent/tools/validate_sketch_tool.py",
+      "file_hash": "sha256:38fd2faba8d1d99c",
+      "models_used": [
+        "gemini-2.5-flash"
+      ],
+      "max_attempts": 3
+    },
+    "validate_seamstress_guide": {
+      "file": "dress_agent/tools/validate_seamstress_tool.py",
+      "file_hash": "sha256:f0ded55cbb001dfb",
+      "models_used": [
+        "gemini-2.5-flash"
+      ],
+      "max_attempts": 3
+    }
+  },
+  "known_bugs_file": "tests/baseline/known_bugs.md"
+}

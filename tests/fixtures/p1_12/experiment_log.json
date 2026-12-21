@@ -1,0 +1,81 @@
+{
+  "experiment": "p1_12",
+  "timestamp": "2026-12-20T13:29:32.706541",
+  "dry_run": false,
+  "model": "gemini-2.5-flash",
+  "pricing": {
+    "input_per_1m": 0.3,
+    "output_per_1m": 2.5,
+    "thinking_per_1m": 3.5,
+    "source": "confirmed: $0.30/$2.50 per 1M from ai.google.dev/pricing. thinking_per_1m $3.50 assumed from published docs — unverified against billing console."
+  },
+  "total_cases": 4,
+  "completed_cases": 4,
+  "total_cost_usd": 0.011969,
+  "results": [
+    {
+      "case_id": "dev_01_new",
+      "concept_label": "new_p1_03",
+      "expected_category": "B",
+      "model": "gemini-2.5-flash",
+      "dry_run": false,
+      "output_text": "✅ עיצוב אושר ללא שינויים\n\n**Design concept:**\n- **HERITAGE SILHOUETTE:** 1950s Fit-and-Flare Midi with an Archival Architectural Revival — chosen because the original garment's nipped-in waist, structured collar, and vertical pleating naturally channel mid-century couture proportions while remaining sharp and modern for a 30-year-old fashion insider.\n- **STYLE FABRIC/MATERIAL:** Black structured taffeta for added volume and architectural contrast at the hem, perfectly compatible with the original pleated base since it shares the same matte, shape-retaining weight and attaches cleanly at an expanded waist seam.\n- **MODERN ELEMENT:** Asymmetric architectural drop at the back collar roll that transforms the original mock neck into a contemporary statement profile while keeping the front keyhole intact.\n\n**TRANSFORMATION PLAN:**\nPRESERVE: Original solid black color, front mock neck collar roll with vertical keyhole, and dense vertical pleating across the upper bodice.\nMODIFY: Reconstruct the waist seam to support an amplified, structured skirt volume while maintaining the fitted upper silhouette.\nADD: A secondary under-layer of black structured taffeta peeking at the hem to create clean, architectural volume, attached at the lower skirt seam.\nREMOVE: Excess limpness in the original lower skirt drape.\nHOW: Attach the added taffeta hem layer internally using a clean topstitched seam line that preserves the exterior pleat memory.\nPHYSICAL DEPENDENCY: Must verify if the original pleated base fabric has enough tensile strength at the waist seam to support the added taffeta hem weight without sagging.\n\n**IMAGE_PROMPT:** black pleated midi dress with architectural fit-and-flare silhouette. Sleeveless. Mock neck collar roll with central vertical keyhole. Nipped-in waist with double roll detail. A-line skirt with dense vertical pleating that flares outward to a wide open hem over a black structured taffeta lining. Back view reveals a clean closure and identical midi length.\n\n**Neckline:** Mock neck collar roll with vertical keyhole\n**Sleeves:** Sleeveless\n**Length:** Midi\n**Silhouette:** 1950s fit-and-flare\n**Fabric combination:** Pleated synthetic base with structured taffeta hem insert, joined at an internal skirt seam\n**Color:** Solid black\n**Key design details:**\n  1. Sculptural mock neck roll with a precise vertical keyhole at the center front.\n  2. Double-rolled tubular waist belt defining a sharp, nipped-in silhouette over dense vertical pleating.\n**Seamstress notes:** Ensure the interior seam joining the new taffeta hem layer maintains the vertical memory of the outer pleats without distorting the silhouette. Verify tensile strength at the waist seam before proceeding with the added taffeta hem weight.\n**Overall vision:** This is the dress you wear when you want every person in the room to turn around twice. It takes the sculptural architecture of the original piece and sharpens it into a 2026 statement — minimal, severe in its elegance, and unmistakably Tel Aviv chic.",
+      "input_tokens": 4519,
+      "output_tokens": 649,
+      "thinking_tokens": null,
+      "total_tokens": 5168,
+      "cost_usd": 0.002978,
+      "latency_s": 2.22,
+      "run_exception": null,
+      "instruction_chars": 11741
+    },
+    {
+      "case_id": "dev_04_new",
+      "concept_label": "new_p1_03",
+      "expected_category": "B_or_C",
+      "model": "gemini-2.5-flash",
+      "dry_run": false,
+      "output_text": "✅ עיצוב אושר ללא שינויים\n\n**⚠️ תלות פיזית לא פתורה:** יש לוודא שלבד הגוף המקורי של שמלת הבסיס יש רוחב מספיק המאפשר חיתוך מחדש של מחשוף האלכסון מבלי לפגוע בשלמות המבנית של אזור החזה.\n\n**HERITAGE SILHOUETTE:** 1990s Minimalist Slip-Dress Silhouette infused with 1950s Architecture. Fits the original garment's clean off-white canvas and structured pleated skirt by stripping away vintage costume elements into a sharp, confident 2026 workwear statement for a 38-year-old fashion insider.\n\n**STYLE FABRIC/MATERIAL:** Structured matte cotton-blend poplin (preserving the original light grey/off-white base). It supports crisp, geometric transformations and architectural lines, remaining fully compatible with the presumed medium-weight woven base without adding unwanted shine or limp drape.\n\n**MODERN ELEMENT:** Asymmetric collar reconstruction. Transforms the original conservative boat neck into a sharp, angled neckline with a single exposed shoulder, bringing intentional edge to a classic silhouette.\n\n**TRANSFORMATION PLAN:**\nPRESERVE: Original off-white light grey color; midi length below the calves.\nMODIFY: Reconstruct the boat neck into an asymmetric diagonal neckline with a single-shoulder reveal; sharpen the existing skirt pleats into clean, pressed architectural folds.\nADD: A wide, bonded-fabric utility belt in matching off-white cotton poplin at the waist, secured with a matte silver D-ring buckle.\nREMOVE: Original cap sleeves and the tied fabric bow.\nHOW: The asymmetric neckline is cut into the original bodice with clean-finished internal facings; the utility belt is stitched over the existing waist seam line.\nPHYSICAL DEPENDENCY: Must verify that the original bodice fabric has enough width to allow the diagonal neckline recut without compromising bust structural integrity.\n\n**IMAGE_PROMPT:** Off-white matte cotton poplin midi dress. Asymmetric diagonal neckline with the left shoulder exposed and right shoulder covered by a clean-cut strap. Fitted bodice transitioning at the waist into a wide off-white utility belt fastened with a matte silver D-ring on the right side. Straight midi-length skirt with sharp, pressed vertical pleats running down to a clean open hem. Back features the continuation of the asymmetric diagonal cut revealing the left shoulder blade, descending into a clean center back seam.\n\n**Neckline:** Asymmetric diagonal cut with one shoulder exposed\n**Sleeves:** Sleeveless (cap sleeves removed)\n**Length:** Midi (below the calf, unchanged)\n**Silhouette:** 90s Minimalist architectural shift with defined waist\n**Fabric combination:** Pure off-white structured matte cotton-blend poplin throughout\n**Color:** Off-white / Light grey (original)\n**Key design details:**\n  1. Asymmetric diagonal neckline exposing the left shoulder while maintaining a sharp, professional line on the right.\n  2. Wide bonded-fabric utility belt at the waist featuring a flat matte silver D-ring buckle.\n**Seamstress notes:** Ensure internal facing for the asymmetric neckline is cleanly secured to prevent gaping along the diagonal bias. Verify that the original bodice fabric has enough width to allow the diagonal neckline recut without compromising bust structural integrity.\n**Overall vision:** This radical yet minimal redesign shifts the dress from dated vintage to Tel Aviv editorial workwear. By stripping away the cap sleeves, bow, and round neck in favor of an asymmetric shoulder and sharp utility belt, the design commands attention through pure architectural proportion.",
+      "input_tokens": 4520,
+      "output_tokens": 762,
+      "thinking_tokens": null,
+      "total_tokens": 5282,
+      "cost_usd": 0.003261,
+      "latency_s": 2.03,
+      "run_exception": null,
+      "instruction_chars": 11741
+    },
+    {
+      "case_id": "dev_03_new",
+      "concept_label": "new_p1_03",
+      "expected_category": "A",
+      "model": "gemini-2.5-flash",
+      "dry_run": false,
+      "output_text": "✅ עיצוב אושר ללא שינויים\n\n**Design concept:** **⚠️ HERITAGE SILHOUETTE:** 1970s Minimalist Column Maxi — selected because the original garment’s straight, unbroken front line and fluid drape naturally lend themselves to a clean, elongated 70s column shape, perfectly matching the user's effortless boho-casual preference.\n**⚠️ STYLE FABRIC/MATERIAL:** Fine matte jersey (inferred from original) combined with clean edges; because the change level is light, no new fabrics are added, preserving the original's unbroken printed jersey surface.\n**MODERN ELEMENT:** A subtle, clean scoop-neck adjustment and a high side-seam leg slit, transforming the traditional symmetry of the original tribal-floral print into a confident, contemporary Tel Aviv street-style moment.\n\n**TRANSFORMATION PLAN:**\nPRESERVE: Original red base color, symmetrical geometric-floral front print, and short sleeves.\nMODIFY: Scoop neckline → deepened by 3cm for a relaxed, modern collarbone exposure; left side seam → opened into a clean, 35cm walking slit starting at mid-thigh.\nADD: None (Light change level constraint).\nREMOVE: None.\nHOW: Scoop neckline is neatly rebound with matching binding from the same jersey; left side seam is reinforced with a bar-tack at the top of the slit to prevent tearing under movement.\nPHYSICAL DEPENDENCY: Verification of jersey stretch recovery along the new neckline curve and sufficient seam allowance at the left side for the slit reinforcement.\n\n**IMAGE_PROMPT:** Deepened scoop neckline with a clean, folded edge finish. Short sleeves, unchanged. Red fine matte jersey fabric with symmetrical geometric-floral print. A clean 35cm side slit on the left thigh opening the straight maxi column skirt as she moves. Maxi length, column silhouette. Back view shows the same straight jersey line with an uninterrupted print.\n\n**Neckline:** Deepened scoop neck\n**Sleeves:** Unchanged short sleeves\n**Length:** Maxi length\n**Silhouette:** Straight column silhouette\n**Fabric combination:** None (single original fabric)\n**Color:** Original vivid red base with grey, black, and white print\n**Key design details:**\n  1. Deepened scoop neckline sitting slightly lower on the collarbone for an effortless, unforced feel.\n  2. A clean, sharp 35cm side slit on the left seam providing ease of movement and a flash of skin.\n**Seamstress notes:** Ensure the left side slit is properly reinforced at the top apex with a secure bar-tack to hold the jersey tension without pulling the print out of alignment.\n**Overall vision:** This is quintessential Tel Aviv casual: an effortless 70s column maxi that keeps its striking tribal-geometric heritage print while gaining just enough attitude through a discreet side slit and a relaxed neckline. It’s the kind of piece you throw on with flat leather sandals and minimal gold jewelry, looking instantly like the most intentional person in the room without ever seeming like you tried.",
+      "input_tokens": 4372,
+      "output_tokens": 636,
+      "thinking_tokens": null,
+      "total_tokens": 5008,
+      "cost_usd": 0.002902,
+      "latency_s": 1.66,
+      "run_exception": null,
+      "instruction_chars": 11741
+    },
+    {
+      "case_id": "dev_01_old",
+      "concept_label": "old_pre_p1_03",
+      "expected_category": "D",
+      "model": "gemini-2.5-flash",
+      "dry_run": false,
+      "output_text": "✅ עיצוב אושר ללא שינויים\n\n**⚠️ תלות פיזית לא פתורה:** \n- וידוא קיומם של מרווחי תפירה (seam allowances) בשולי חיתוך האלכסון לפני חיבור שכבת תחרת ה-Chantilly, למניעת פרימת הבד הבסיסי.\n- בדיקת עמידות הבד הבסיסי (בעל הפליסה הקבועה) בפני כיבוס/גיהוץ מקומי באזור חיבור התפר האלכסוני.\n\n---\n\n**HERITAGE SILHOUETTE:** 1950s Fit-and-Flare Midi with Nipped-in Waist\n**STYLE FABRIC/MATERIAL:** Chantilly lace — adds delicate vintage romance and tactile depth, grounding the architectural silhouette in classic heritage codes.\n**MODERN ELEMENT:** Asymmetric diagonal seam insert \n\n**IMAGE_PROMPT:** Black Chantilly lace overlay with an intricate floral pattern, fully lined and opaque, layered over the upper bodice. An asymmetric diagonal seam insert cuts across the bodice from the right shoulder down to the left waist. Sleeveless, mock neck collar roll with a small vertical keyhole at the center front. Midi length A-line skirt with dense vertical pleating that falls away from the waist, flaring outward to a wide open hem. Clean, fitted back with the Chantilly lace overlay extending across the upper back panel, meeting the original black pleated fabric at the waist seam.\n\n**Neckline:** Unchanged (mock neck with center-front keyhole)\n**Sleeves:** Unchanged (sleeveless)\n**Length:** Midi length, hitting just below the calf\n**Silhouette:** 1950s fit-and-flare with a defined, nipped-in waist\n**Fabric combination:** Black opaque Chantilly lace applied as an asymmetric overlay across the upper right bodice, meeting the original black pleated base fabric along a clean diagonal design line.\n**Color:** Solid black\n**Key design details:**\n  1. Black Chantilly lace overlay with opaque backing, covering the upper right bodice section in a precise diagonal cut.\n  2. The original mock neck collar roll and central keyhole detail remain intact, framing the neckline while the lace introduces subtle tactile contrast.\n**Seamstress notes:** Apply the Chantilly lace overlay smoothly over the existing pleated bodice using a flat-felled technique along the diagonal design line to ensure zero bulk at the seam. Maintain the structural integrity of the original waist casing and pleated skirt. Verify seam allowances and local pressing compatibility before proceeding with the diagonal join.\n**Overall vision:** This design channels Tel Aviv cool by pairing strict 1950s architecture with the romantic weight of Chantilly lace. The moderate update respects the original garment's sculptural pleats while introducing an asymmetric lace moment that feels entirely current and intentional.",
+      "input_tokens": 4369,
+      "output_tokens": 607,
+      "thinking_tokens": null,
+      "total_tokens": 4976,
+      "cost_usd": 0.002828,
+      "latency_s": 2.14,
+      "run_exception": null,
+      "instruction_chars": 11741
+    }
+  ]
+}

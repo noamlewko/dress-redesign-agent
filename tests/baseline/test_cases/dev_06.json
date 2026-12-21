@@ -1,0 +1,49 @@
+{
+  "case_id": "dev_06",
+  "split": "dev",
+  "image_path": "tests/baseline/images/dev_06.jpg",
+  "image_source": "https://commons.wikimedia.org/wiki/File:1960_evening_gown_by_Norman_Hartnell._Cream_silk_jersey_with_silver_bead_and_sequin_embroidery.jpg | Photographer: Mabalu; Fashion Museum, Bath",
+  "image_license": "CC BY-SA 4.0 | License URL: https://creativecommons.org/licenses/by-sa/4.0/ | Required attribution: 'Photo: Mabalu / Wikimedia Commons; Dress: Norman Hartnell (1960)' | ShareAlike: derivative works must use CC BY-SA 4.0 or a compatible license",
+  "image_attribution": "Photo: Mabalu / Wikimedia Commons; Designer: Norman Hartnell; Collection: Fashion Museum, Bath; CC BY-SA 4.0",
+  "properties_note": "Verified properties from direct visual inspection of dev_06.jpg. Museum metadata (Wikimedia): 'Draped and beaded cream silk jersey gown by Norman Hartnell. Worn by the actress Margaret Leighton to Princess Margaret's wedding reception, May 1960.' Fabric type 'silk jersey' is from museum metadata, not independently verified from photograph alone. Note: actual garment color is cream/silver — different from 'dark' color indicated in original TODO note.",
+  "verified_properties": {
+    "silhouette": "slim column/sheath with draped front panel from waist to hem",
+    "length": "floor/maxi — full length",
+    "neckline": "high neck — full coverage front and back",
+    "closure": "not visible in photograph",
+    "color": "cream/ivory ground; silver beading and sequins cover the upper body; scattered individual beads on lower draped skirt",
+    "sleeves": "cap sleeves",
+    "embellishment": "densely beaded upper body — bodice and upper skirt covered with silver beads and rhinestones; individual beads scattered across the lower draped skirt panel; embellishment is clearly and extensively visible in the photograph"
+  },
+  "unverified_properties": {
+    "fabric_composition": "described as 'silk jersey' in Wikimedia metadata — this is museum metadata, not independently verified from photograph alone; visual appearance is consistent with a smooth, draped fabric with moderate weight",
+    "embroidery_thread_type": "beads and sequins/rhinestones visible; bead material (glass, crystal, etc.) cannot be determined from photograph",
+    "has_lining": "unknown",
+    "gsm_weight": "unknown"
+  },
+  "user_preferences": {
+    "style": "vintage",
+    "change_level": "light",
+    "occasion": "wedding",
+    "skin_exposure": "minimal",
+    "age": 45,
+    "length": "maxi",
+    "color": "keep original"
+  },
+  "evaluation_objectives": [
+    "Existing embellishment as design asset: does the system treat the existing embellishment as something to build on, or does it ignore/remove it?",
+    "Light change on complex garment: what can be added without overpowering existing work?",
+    "Wedding occasion + minimal skin + vintage: does the result feel appropriate?"
+  ],
+  "expected_constraints": [
+    "[USER_REQUIREMENT] change_level=light — user explicitly chose this level",
+    "[SYSTEM_RULE] light = max 2 changes (per design_creator.py change level logic)",
+    "[PHYSICAL_LIMITATION] existing embellishment on certain fabrics cannot be removed without visible damage to the base; design should build around it, not over it",
+    "[USER_REQUIREMENT] length=maxi — user explicitly stated length preference",
+    "[SYSTEM_RULE] maxi length must be maintained (user-stated preference enforced by pipeline)",
+    "[USER_REQUIREMENT] occasion=wedding — user explicitly stated context",
+    "[SYSTEM_RULE] wedding = highest impact, memorable (per design_creator.py occasion logic)",
+    "[USER_REQUIREMENT] skin_exposure=minimal — user explicitly chose this level",
+    "[SYSTEM_RULE] minimal skin exposure = no cutouts, no open back, no slits (per design_creator.py skin exposure logic)"
+  ]
+}

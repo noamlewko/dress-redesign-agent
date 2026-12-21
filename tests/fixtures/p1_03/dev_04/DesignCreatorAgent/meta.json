@@ -1,0 +1,47 @@
+{
+  "case_id": "dev_04",
+  "timestamp": "2026-12-20T12:54:23.214601",
+  "model": "gemini-2.5-flash",
+  "pricing": {
+    "input_per_1m": 0.3,
+    "output_per_1m": 2.5,
+    "thinking_per_1m": 3.5,
+    "source": "confirmed: $0.30/$2.50 per 1M from ai.google.dev/pricing. thinking_per_1m $3.50 assumed from published docs — unverified against billing console."
+  },
+  "upstream_inputs": {
+    "dress_analysis_source": "p1_08",
+    "trend_insights_source_note": "P1-06 TrendResearchAgent output — includes garment-specific compatibility section (A-line/structured + minimalist sculptural)."
+  },
+  "old_instruction_chars": 12090,
+  "new_instruction_chars": 14521,
+  "old": {
+    "case_id": "dev_04",
+    "instruction_label": "old",
+    "model": "gemini-2.5-flash",
+    "dry_run": false,
+    "input_tokens": 4853,
+    "output_tokens": 356,
+    "thinking_tokens": null,
+    "total_tokens": 5209,
+    "cost_usd": 0.002346,
+    "latency_s": 1.95,
+    "run_exception": null,
+    "instruction_chars": 12090,
+    "instruction_tokens_approx": 3022
+  },
+  "new": {
+    "case_id": "dev_04",
+    "instruction_label": "new",
+    "model": "gemini-2.5-flash",
+    "dry_run": false,
+    "input_tokens": 6347,
+    "output_tokens": 658,
+    "thinking_tokens": null,
+    "total_tokens": 7005,
+    "cost_usd": 0.003549,
+    "latency_s": 3.28,
+    "run_exception": null,
+    "instruction_chars": 14521,
+    "instruction_tokens_approx": 3630
+  }
+}

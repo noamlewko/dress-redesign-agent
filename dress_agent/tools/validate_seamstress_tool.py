@@ -24,6 +24,8 @@ Check BOTH of the following:
 - An instruction contradicts the design (e.g. guide says remove zipper but design keeps it)
 - A named design element is completely missing from the guide
 - An instruction conflicts with user preferences (color, length, change level)
+- The design concept specifies a closure mechanism (zipper location, button placement, hook-and-eye, drawstring, tie closure) but the guide contains no instructions for it — flag: "Design specifies [closure mechanism] but guide contains no instructions for it."
+- The guide reproduces validation status messages from previous pipeline stages (lines that say "✅ עיצוב אושר", "⚠️ תוקן:", or similar approval/rejection language from the DesignValidatorAgent) — these are not seamstress instructions and must not appear in the guide
 
 **PROFESSIONAL QUALITY — flag if:**
 - A technique is named incorrectly or used in the wrong context (e.g. French seam on velvet, serger on lamé, fusible interfacing on velvet or lamé)
@@ -98,7 +100,11 @@ def validate_seamstress_guide(tool_context: ToolContext) -> str:
             ),
         )
 
-        result = check_response.text.strip()
+        raw_check = check_response.text
+        if not raw_check or not raw_check.strip():
+            result = "[validation error: model returned empty response]"
+        else:
+            result = raw_check.strip()
 
         if result.upper() == "APPROVED":
             tool_context.state["seamstress_validation"] = "Guide matches design."
@@ -117,8 +123,10 @@ def validate_seamstress_guide(tool_context: ToolContext) -> str:
                     guide=guide,
                 ),
             )
-            guide = fix_response.text.strip()
-            tool_context.state["seamstress_guide"] = guide
+            fixed_text = fix_response.text
+            if fixed_text and fixed_text.strip():
+                guide = fixed_text.strip()
+                tool_context.state["seamstress_guide"] = guide
 
     tool_context.state["seamstress_validation_status"] = "failed"
     tool_context.state["seamstress_validation"] = f"Validation failed. Remaining issues: {last_issues}"

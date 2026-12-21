@@ -4,10 +4,11 @@ fixing contradictions or missing elements in a loop until approved.
 """
 from google.adk.agents import Agent
 from dress_agent.tools.validate_seamstress_tool import validate_seamstress_guide
+from dress_agent.validation.callbacks import gate_downstream
 
 seamstress_validator = Agent(
     name="SeamstressValidatorAgent",
-    model="gemini-flash-lite-latest",
+    model="gemini-3.5-flash-lite",
     description="Validates the seamstress guide for design consistency and professional construction quality, fixing issues in a loop",
     instruction="""You are a master couturier validating a seamstress guide.
 
@@ -21,4 +22,5 @@ After the tool completes, report what happened: either approval or what issues r
 """,
     tools=[validate_seamstress_guide],
     include_contents="none",
+    before_agent_callback=gate_downstream,
 )

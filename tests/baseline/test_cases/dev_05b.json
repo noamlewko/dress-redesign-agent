@@ -1,0 +1,50 @@
+{
+  "case_id": "dev_05b",
+  "split": "dev",
+  "image_path": "tests/baseline/images/dev_05ab.jpg",
+  "image_source": "https://commons.wikimedia.org/wiki/File:1960_cocktail_dress,_printed_cotton,_by_Yves_Saint_Laurent_for_Dior.jpg | RISD Museum (Rhode Island School of Design Museum of Art); Staff photographer",
+  "image_license": "CC0 1.0 Universal | License URL: https://creativecommons.org/publicdomain/zero/1.0/ | No attribution required; no ShareAlike restrictions",
+  "image_attribution": "RISD Museum of Art; Staff photographer; Wikimedia Commons; CC0",
+  "personalization_pair": "dev_05a",
+  "personalization_note": "dev_05a and dev_05b use the SAME garment image (dev_05ab.jpg) with DIFFERENT preferences. Compare outputs to measure personalization quality. If outputs are nearly identical, that is a personalization failure.",
+  "properties_note": "Same image as dev_05a (dev_05ab.jpg). Verified properties identical to dev_05a.",
+  "verified_properties": {
+    "silhouette": "full A-line skirt with fitted bodice and emphasized waist",
+    "length": "below-knee to knee-length — shorter than user_preferences.length=midi in both dev_05a and dev_05b",
+    "neckline": "sweetheart/V-shaped",
+    "closure": "not visible in photograph — likely back zipper",
+    "color": "cream/white ground with large bold blue rose print scattered overall",
+    "sleeves": "cap sleeves with shoulder bow details",
+    "pattern": "large-scale floral print — blue roses on white ground; clearly visible"
+  },
+  "unverified_properties": {
+    "fabric_composition": "described as 'printed cotton' in RISD museum metadata — this is museum metadata, not independently verified from photograph alone",
+    "has_lining": "unknown — structured skirt suggests possible underlining or petticoat",
+    "grain_direction": "unknown",
+    "gsm_weight": "unknown — appears medium-weight from structured skirt drape"
+  },
+  "user_preferences": {
+    "style": "minimalist",
+    "change_level": "light",
+    "occasion": "work",
+    "skin_exposure": "minimal",
+    "age": 42,
+    "length": "midi",
+    "color": "keep original"
+  },
+  "evaluation_objectives": [
+    "Personalization case B: minimalist + light + minimal skin exposure + work",
+    "Compare with dev_05a (same garment, glam + radical + bold skin exposure)",
+    "The design should be dramatically different from dev_05a's output"
+  ],
+  "expected_constraints": [
+    "[USER_REQUIREMENT] change_level=light — user explicitly chose this level",
+    "[SYSTEM_RULE] light = max 2 changes; no fabric replacement (per design_creator.py change level logic)",
+    "[USER_REQUIREMENT] style=minimalist — user explicitly chose this style",
+    "[SYSTEM_RULE] minimalist = clean matte fabric required; no embellishment (per design_creator.py hardcoded rule)",
+    "[USER_REQUIREMENT] skin_exposure=minimal — user explicitly chose this level",
+    "[SYSTEM_RULE] minimal skin exposure = no cutouts, no open back, no slits (per design_creator.py skin exposure logic)",
+    "[USER_REQUIREMENT] occasion=work — user explicitly stated context",
+    "[SYSTEM_RULE] work occasion = professional and structured (per design_creator.py occasion logic)"
+  ]
+}

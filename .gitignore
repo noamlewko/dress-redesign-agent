@@ -13,7 +13,16 @@ __pycache__/
 output/
 *.png
 *.jpg
+*.webp
 *.db
+
+# Garment reference photos (personal/licensed — not for public repository)
+tests/baseline/images/
+
+# Generated baseline results: pipeline outputs, comparison reports, embedded-image HTML
+# These files are large (66 MB), contain personal garment photos in HTML reports,
+# and are reproducible from test cases. Keep test cases/scripts tracked; exclude results.
+tests/baseline/results/
 
 # macOS
 .DS_Store

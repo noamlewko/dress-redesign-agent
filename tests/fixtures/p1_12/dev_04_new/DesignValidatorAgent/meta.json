@@ -1,0 +1,23 @@
+{
+  "case_id": "dev_04_new",
+  "base_case_id": "dev_04",
+  "concept_label": "new_p1_03",
+  "timestamp": "2026-12-20T13:29:28.894382",
+  "model": "gemini-2.5-flash",
+  "expected_category": "B_or_C",
+  "expected_finding": "PHYSICAL DEPENDENCY 'verify bodice fabric has enough width for diagonal neckline recut' not mentioned in Seamstress notes (Seamstress notes only cover neckline facing gaping). Expects Category B/C: physical dependency added to Seamstress notes. REMOVE 'cap sleeves and tied fabric bow' are both physical components — valid, no flag expected. Utility belt ADD has HOW ('stitched over existing waist seam line') — valid.",
+  "pricing": {
+    "input_per_1m": 0.3,
+    "output_per_1m": 2.5,
+    "thinking_per_1m": 3.5,
+    "source": "confirmed: $0.30/$2.50 per 1M from ai.google.dev/pricing. thinking_per_1m $3.50 assumed from published docs — unverified against billing console."
+  },
+  "input_tokens": 4520,
+  "output_tokens": 762,
+  "thinking_tokens": null,
+  "total_tokens": 5282,
+  "cost_usd": 0.003261,
+  "latency_s": 2.03,
+  "run_exception": null,
+  "instruction_chars": 11741
+}

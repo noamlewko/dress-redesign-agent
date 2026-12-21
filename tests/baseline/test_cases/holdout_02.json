@@ -1,0 +1,42 @@
+{
+  "case_id": "holdout_02",
+  "split": "holdout",
+  "holdout_note": "DO NOT run this case during Phase 0 development. Reserved for Phase 1+ comparison.",
+  "image_path": "tests/baseline/images/holdout_02.jpg",
+  "image_source": "TODO: add attribution when image is sourced",
+  "image_license": "TODO",
+  "properties_note": "Fill verified_properties only when ready to run as holdout evaluation.",
+  "verified_properties": {
+    "silhouette": "TODO",
+    "length": "TODO",
+    "neckline": "TODO",
+    "closure": "TODO",
+    "color": "TODO",
+    "sleeves": "TODO",
+    "pockets": "TODO — note if visible"
+  },
+  "unverified_properties": {
+    "fabric_composition": "unknown",
+    "has_lining": "unknown",
+    "grain_direction": "unknown",
+    "gsm_weight": "unknown"
+  },
+  "user_preferences": {
+    "style": "boho",
+    "change_level": "radical",
+    "occasion": "casual",
+    "skin_exposure": "moderate",
+    "age": 23,
+    "length": "mini",
+    "color": "keep original"
+  },
+  "evaluation_objectives": [
+    "Holdout case: boho + radical + young + casual",
+    "Existing pockets (if present): does the system treat them as design assets?"
+  ],
+  "expected_constraints": [
+    "radical = major structural reconstruction",
+    "boho = handcrafted/layered fabric required",
+    "skin_exposure=moderate = max one skin-baring element"
+  ]
+}

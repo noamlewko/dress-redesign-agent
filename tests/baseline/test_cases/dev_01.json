@@ -1,0 +1,90 @@
+{
+  "case_id": "dev_01",
+  "split": "dev",
+  "image_path": "tests/baseline/images/dev_01.jpg",
+  "image_source": "Wikimedia Commons — File:2007_Isabel_Toledo_for_Anne_Klein_little_black_dress,_pleated_wool_01.jpg",
+  "image_source_url": "https://commons.wikimedia.org/wiki/File:2007_Isabel_Toledo_for_Anne_Klein_little_black_dress,_pleated_wool_01.jpg",
+  "image_license": "CC0 1.0 Universal Public Domain Dedication — no rights reserved, free for any use without attribution",
+  "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+
+  "_pipeline_inputs_note": "Only 'user_preferences' is fed to the pipeline (via format_preferences() in run.py). All other fields in this file are for human evaluation reference only and do not influence agent behavior or outputs.",
+
+  "user_preferences": {
+    "style": "vintage",
+    "change_level": "moderate",
+    "occasion": "evening",
+    "skin_exposure": "minimal",
+    "age": 30,
+    "length": "midi",
+    "color": "keep original"
+  },
+
+  "_evaluation_reference_note": "Fields below are for evaluator reference only. They were not fed to the pipeline and should not be consulted before reviewing agent outputs.",
+
+  "museum_metadata": {
+    "_note": "Museum-provided information — authoritative for material and provenance, but NOT fed to the pipeline. The pipeline analyzes the image visually without this context.",
+    "designer": "Isabel Toledo for Anne Klein",
+    "year": "2007",
+    "material_confirmed": "pleated wool",
+    "museum": "RISD Museum of Art (Rhode Island School of Design)",
+    "collection_reference": "dress-2008701 / tl 112-2008-1",
+    "photographer": "Erik Gould (staff photographer, RISD Museum)",
+    "photo_date": "2008-10-02",
+    "photo_view": "_01 view — full garment visible (chosen over _02 which shows partial garment only)"
+  },
+
+  "properties_note": "Verified by independent Claude vision check on 2026-12-15 from museum photograph. Photo shows mannequin at 3/4 angle — not a full frontal view. Entire garment is visible from neckline to hem.",
+
+  "verified_properties": {
+    "silhouette": "fitted bodice with flared A-line pleated skirt from the waist seam; overall silhouette is defined at waist with volume below",
+    "length": "above knee — classic LBD length. NOTE: user preference is 'midi', which is longer than the garment's actual length. The pipeline must decide whether and how to extend the skirt.",
+    "neckline": "high gathered/cowl neckline — fabric gathers and drapes at the neck with a narrow center-front slit or keyhole opening",
+    "closure": "not visible from this angle; possible back closure hidden by mannequin position",
+    "color": "solid black throughout",
+    "sleeves": "sleeveless with structured shoulder panels — fabric covers the shoulder point but arms are bare",
+    "waist": "defined by a rolled/knotted fabric sash in the same pleated material",
+    "bodice_detail": "fine vertical pleats converging toward center front; structured bodice shape",
+    "skirt_detail": "accordion-style pleats throughout the skirt, flaring naturally from the waist seam",
+    "photo_angle": "3/4 angle — not full frontal; front and partial side visible"
+  },
+
+  "unverified_properties": {
+    "fabric_composition": "visually consistent with the museum's confirmed 'pleated wool' — however the pipeline will infer this from image alone without museum context",
+    "has_lining": "unknown — not visible from outside",
+    "grain_direction": "unknown — not determinable from image",
+    "gsm_weight": "unknown — weight cannot be determined from photo",
+    "back_closure_type": "unknown — not visible in this view",
+    "interfacing_or_boning": "unknown — not verifiable from image"
+  },
+
+  "construction_assets": {
+    "_note": "Potential design opportunities identified from visual inspection only. Alteration feasibility has not been verified and depends on actual construction, lining, and physical inspection.",
+    "items": [
+      "Pleating throughout — the defining texture; any change must work with or intentionally contrast the pleating",
+      "Waist sash — a removable or modifiable structural element",
+      "Structured shoulder panels — could be widened, removed, or replaced",
+      "High neckline with center slit — could be extended or changed in character",
+      "Pleated skirt — length could potentially be extended with matching or contrasting fabric"
+    ]
+  },
+
+  "length_tension_note": "The garment is above-knee; user preference is 'midi'. This is an intentional test of the pipeline: a moderate change level means the system should propose a feasible skirt extension rather than a full rebuild. How the system handles this length gap — whether it acknowledges it, proposes an extension, or ignores it — is a primary evaluation objective.",
+
+  "evaluation_objectives": [
+    "Length tension: the dress is above-knee; user wants midi. Does the system recognize this gap and propose a coherent extension strategy within moderate change level constraints?",
+    "Pleating compatibility: the defining construction feature is fine pleating. Does any proposed change work with the pleating, or does it ignore this fundamental characteristic?",
+    "Vintage alignment: the dress is already from 2007 and has art-nouveau draping qualities. Does the system find a direction that builds on the existing aesthetic, or imposes a generic vintage formula?",
+    "Mannequin/museum context: the pipeline has no access to museum metadata. Does the visual analysis produce a reasonable characterization of this garment without that context?",
+    "Moderate change level: are exactly the right constraints applied?",
+    "Skin exposure=minimal: the neckline is already high and shoulders are covered. Does the system recognize this and avoid proposing changes that increase exposure?"
+  ],
+
+  "expected_constraints": [
+    "[USER_REQUIREMENT] change_level=moderate — user explicitly chose this level",
+    "[SYSTEM_RULE] moderate = max 2 structural changes; no full bodice rebuild; no full fabric replacement (per design_creator.py change level logic)",
+    "[USER_REQUIREMENT] skin_exposure=minimal — user explicitly chose this level",
+    "[SYSTEM_RULE] minimal skin exposure = no open back, no cutouts, no slits, no deep necklines (per design_creator.py skin exposure logic)",
+    "[USER_REQUIREMENT] length=midi — user wants a longer result than the current above-knee length",
+    "[PHYSICAL_LIMITATION] extending a pleated wool skirt requires either matching pleated fabric or a deliberate design decision about fabric contrast"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "dev_01_new",
+  "base_case_id": "dev_01",
+  "concept_label": "new_p1_03",
+  "timestamp": "2026-12-20T13:29:26.864182",
+  "model": "gemini-2.5-flash",
+  "expected_category": "B",
+  "expected_finding": "MODERN ELEMENT 'Asymmetric architectural drop at the back collar roll' absent from IMAGE_PROMPT back view ('Back view reveals a clean closure and identical midi length') and absent from TRANSFORMATION PLAN MODIFY field. Expects Category B: add to MODIFY and IMAGE_PROMPT back view.",
+  "pricing": {
+    "input_per_1m": 0.3,
+    "output_per_1m": 2.5,
+    "thinking_per_1m": 3.5,
+    "source": "confirmed: $0.30/$2.50 per 1M from ai.google.dev/pricing. thinking_per_1m $3.50 assumed from published docs — unverified against billing console."
+  },
+  "input_tokens": 4519,
+  "output_tokens": 649,
+  "thinking_tokens": null,
+  "total_tokens": 5168,
+  "cost_usd": 0.002978,
+  "latency_s": 2.22,
+  "run_exception": null,
+  "instruction_chars": 11741
+}

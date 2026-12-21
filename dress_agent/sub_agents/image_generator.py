@@ -4,14 +4,17 @@ calls generate_dress_sketch to produce a front-and-back fashion sketch.
 """
 from google.adk.agents import Agent
 from dress_agent.tools.imagen_tool import generate_dress_sketch
+from dress_agent.validation.callbacks import gate_image_generator
 
 image_generator = Agent(
     name="ImageGeneratorAgent",
-    model="gemini-flash-lite-latest",
+    model="gemini-3.5-flash-lite",
     description="Generates a front-and-back fashion sketch of the redesigned dress using Gemini image generation",
     instruction="""You are an AI image generation coordinator.
 
 The design concept below contains a field called IMAGE_PROMPT. Extract it exactly and pass it to generate_dress_sketch — do not paraphrase, do not summarize, do not add or remove anything from it.
+
+Note: the generation_approach state key controls which generation path the tool uses. When generation_approach is "hybrid", the tool automatically uses the original garment photo as visual reference alongside the design description — no additional action required from this agent. The routing is handled internally by generate_dress_sketch.
 
 Design concept:
 {final_design_concept}
@@ -30,4 +33,5 @@ If IMAGE_PROMPT is not present, write one yourself following these rules:
 """,
     tools=[generate_dress_sketch],
     include_contents="none",
+    before_agent_callback=gate_image_generator,
 )
