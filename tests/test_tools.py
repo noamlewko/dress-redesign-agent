@@ -2367,3 +2367,68 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DC-02: light change_level must require visible exterior change ────────────
+
+
+class TestDesignCreatorDC02:
+    """Offline source-level regression tests for DC-02: light = visible exterior change.
+
+    DC-02 appends a ⚠️ note to the Light constraint requiring that any light
+    redesign must be visibly apparent to a viewer. Interior-only interventions
+    with no exterior visual effect are explicitly excluded.
+
+    DC-02 is applied to the main checkpoint independently of DC-01.
+    It does not reorder SELECTED criteria and does not introduce a surface-over-
+    structural preference — both remain valid when visible and feasible.
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    def _light_section(self):
+        """Extract the Light constraint definition (between Light and Moderate bullets)."""
+        content = self._content()
+        start = content.find("- **Light:**")
+        end = content.find("- **Moderate:**", start)
+        assert start != -1, "Light constraint section not found"
+        assert end != -1, "Moderate constraint section not found"
+        return content[start:end]
+
+    def test_light_requires_viewer_noticeable_change(self):
+        """DC-02: Light definition must require a change a viewer immediately notices."""
+        light = self._light_section()
+        assert "viewer must immediately notice" in light, (
+            "DC-02: Light section must state that a viewer must immediately notice the change"
+        )
+
+    def test_light_interior_only_not_valid(self):
+        """DC-02: Light definition must explicitly exclude interior-only interventions."""
+        light = self._light_section()
+        assert "interior-only intervention" in light and "does not qualify" in light, (
+            "DC-02: Light section must exclude interior-only interventions with no exterior effect"
+        )
+
+    def test_no_surface_over_structure_preference(self):
+        """DC-02: must not introduce a preference for surface over structural modifications."""
+        content = self._content()
+        assert "prioritize surface over structure" not in content, (
+            "DC-02: must not introduce surface-over-structure preference — both remain valid"
+        )
+
+    def test_light_max_two_changes_preserved(self):
+        """DC-02 must not remove the Maximum 2 changes constraint for light."""
+        light = self._light_section()
+        assert "Maximum 2 changes" in light, (
+            "Light modification limit 'Maximum 2 changes' must be preserved"
+        )
+
+    def test_light_clearly_recognizable_preserved(self):
+        """DC-02 must not remove the 'clearly recognizable' constraint for light."""
+        light = self._light_section()
+        assert "clearly recognizable" in light, (
+            "Light constraint: original must remain clearly recognizable"
+        )
