@@ -885,11 +885,11 @@ class TestModelAliasPinning:
         assert "gemini-2.5-flash" in content
         assert "gemini-3.5-flash-lite" not in content
 
-    def test_design_creator_uses_full_flash(self):
-        """design_creator.py must use gemini-2.5-flash after P1-02 provisional switch."""
+    def test_design_creator_uses_full_flash_or_pro(self):
+        """design_creator.py must use a non-lite model (gemini-2.5-flash or gemini-2.5-pro)."""
         path = self.AGENT_DIR / "design_creator.py"
         content = path.read_text(encoding="utf-8")
-        assert "gemini-2.5-flash" in content
+        assert "gemini-2.5-flash" in content or "gemini-2.5-pro" in content
         assert "gemini-3.5-flash-lite" not in content
 
     def test_six_agents_checked(self):
@@ -1289,10 +1289,10 @@ class TestDesignCreatorP1_03:
 
     # ── Preserved: existing constraints and format ───────────────────────────
 
-    def test_model_still_gemini_2_5_flash(self):
-        """DesignCreatorAgent must remain on gemini-2.5-flash after P1-03."""
+    def test_model_still_gemini_2_5_non_lite(self):
+        """DesignCreatorAgent must remain on a non-lite model (gemini-2.5-flash or gemini-2.5-pro)."""
         content = self._content()
-        assert 'model="gemini-2.5-flash"' in content
+        assert 'model="gemini-2.5-flash"' in content or 'model="gemini-2.5-pro"' in content
 
     def test_output_key_still_design_concept(self):
         """output_key must remain design_concept."""
@@ -2367,3 +2367,86 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ---------------------------------------------------------------------------
+# MC-01 — Model comparison (gemini-2.5-pro vs gemini-2.5-flash)
+# Branch: experiment/dc-model-comparison (from main)
+# Only model string changed; prompt, all constraints, all DC experiments unchanged.
+# ---------------------------------------------------------------------------
+
+class TestDesignCreatorMC01:
+    """Offline checks for the MC-01 model comparison experiment.
+
+    Verifies:
+    - DesignCreatorAgent model is gemini-2.5-pro (the candidate model under test)
+    - Prompt is unchanged from main: no DC-01/02/03/04A/04B additions present
+    - Original Light enumeration (Only ADD or SUBTRACT) is preserved
+    - Original SELECTED criteria order (CHANGE_LEVEL FIT at position 1) is preserved
+    """
+
+    AGENT_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "design_creator.py"
+
+    def _content(self):
+        return self.AGENT_FILE.read_text(encoding="utf-8")
+
+    # ── Model string ─────────────────────────────────────────────────────────
+
+    def test_model_is_gemini_2_5_pro(self):
+        """MC-01: DesignCreatorAgent must use gemini-2.5-pro for the candidate runs."""
+        content = self._content()
+        assert 'model="gemini-2.5-pro"' in content
+
+    def test_model_is_not_flash(self):
+        """MC-01: DesignCreatorAgent must NOT use gemini-2.5-flash (control model)."""
+        content = self._content()
+        assert 'model="gemini-2.5-flash"' not in content
+
+    # ── DC experiments absent ─────────────────────────────────────────────────
+
+    def test_no_dc01_selection_reorder(self):
+        """MC-01: DC-01 aesthetic priority reorder must be absent (branch is from main)."""
+        content = self._content()
+        assert "(1) AESTHETIC DESIRABILITY" not in content
+
+    def test_no_dc02_invisible_result_note(self):
+        """MC-01: DC-02 'not an invisible result' note must be absent."""
+        content = self._content()
+        assert "not an invisible result" not in content
+
+    def test_no_dc03_section11_hook(self):
+        """MC-01: DC-03 Section 11 creative hook must be absent."""
+        content = self._content()
+        assert "Section 11" not in content
+
+    def test_no_dc04a_mechanism_diversity_check(self):
+        """MC-01: DC-04A mechanism diversity pre-check must be absent."""
+        content = self._content()
+        assert "different design mechanism" not in content
+
+    def test_no_dc04b_physical_constraints_replacement(self):
+        """MC-01: DC-04B physical constraint replacement text must be absent."""
+        content = self._content()
+        assert "Physical intervention type is not restricted to a fixed list" not in content
+
+    # ── Prompt preservation ───────────────────────────────────────────────────
+
+    def test_light_enumeration_preserved(self):
+        """MC-01: Original 'Only ADD or SUBTRACT' enumeration must be preserved."""
+        content = self._content()
+        assert "Only ADD or SUBTRACT" in content
+
+    def test_selected_criteria_original_order(self):
+        """MC-01: SELECTED criteria must keep original order (CHANGE_LEVEL FIT at position 1)."""
+        content = self._content()
+        assert "(1) CHANGE_LEVEL FIT" in content
+
+    def test_section_9_referenced(self):
+        """MC-01: Section 9 (distinctive features) reference must be preserved from main."""
+        content = self._content()
+        assert "Section 9" in content
+
+    def test_section_10_referenced(self):
+        """MC-01: Section 10 (unknowns) reference must be preserved from main."""
+        content = self._content()
+        assert "Section 10" in content

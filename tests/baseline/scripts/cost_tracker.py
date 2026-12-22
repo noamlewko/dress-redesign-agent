@@ -43,6 +43,27 @@ PRICE_TABLE = {
         "lower_bound": {"input_per_1m": 0.10, "output_per_1m": 0.40, "model": "gemini-2.5-flash-lite"},
         "upper_bound": {"input_per_1m": 0.30, "output_per_1m": 2.50, "model": "gemini-3.5-flash-lite"},
     },
+    "gemini-3.8-flash": {
+        # MC-01 candidate model (replaces gemini-2.5-pro which is 404 on this key)
+        # Thinking tokens are billed at the output rate — no separate thinking rate.
+        # Pricing valid through 2026-12-31; increases to $1.50/$7.50 from 2027-01-01.
+        "input_per_1m": 0.75,
+        "output_per_1m": 3.75,
+        "thinking_per_1m": 3.75,  # same rate as output — billed as output tokens
+        "source": "confirmed — aistudio.google.com/docs/pricing (2026-12-22)",
+        "note": (
+            "Thinking tokens (thoughts_token_count) billed at output rate. "
+            "Cost = input_tokens × 0.75/1M + (candidates + thoughts) × 3.75/1M. "
+            "No aliasing — model_version resolves to 'gemini-3.8-flash' identically."
+        ),
+    },
+    "gemini-3.5-flash-lite": {
+        # Actual model served when gemini-2.5-flash is requested (server-side alias)
+        # Confirmed in MC-01 control run_12: configured_model=gemini-2.5-flash → model_version=gemini-3.5-flash-lite
+        "input_per_1m": 0.30,
+        "output_per_1m": 2.50,
+        "source": "confirmed — aistudio.google.com/docs/pricing. Alias confirmed MC-01 2026-12-22.",
+    },
     "gemini-3.1-flash-image": {
         "cost_per_image": 0.067,
         "resolution": "1K (1024x1024px)",

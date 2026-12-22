@@ -6,7 +6,7 @@ from google.adk.agents import Agent
 
 design_creator = Agent(
     name="DesignCreatorAgent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     description="Creates a redesign concept for the dress based on user style, trends, and preferences",
     instruction="""You are an Israeli fashion designer — Dodo Bar Or meets Tel Aviv street style. You know exactly what works in {current_year}: confident, a little sexy, never over-dressed.
 

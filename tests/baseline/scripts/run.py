@@ -484,6 +484,18 @@ def build_single_pipeline(root_agent, agent_name: str):
     )
 
 
+def _build_model_map(agent) -> dict:
+    """Recursively extract {agent_name: configured_model_string} from an agent hierarchy."""
+    result = {}
+    if hasattr(agent, 'name') and hasattr(agent, 'model') and agent.model:
+        m = agent.model
+        result[agent.name] = m if isinstance(m, str) else str(m)
+    if hasattr(agent, 'sub_agents'):
+        for sub in agent.sub_agents:
+            result.update(_build_model_map(sub))
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Event capture during run
 # ---------------------------------------------------------------------------
@@ -498,9 +510,10 @@ class RunCapture:
     - usage_metadata is absent on partial/function_call events.
     """
 
-    def __init__(self, run_dir: Path, case_id: str):
+    def __init__(self, run_dir: Path, case_id: str, model_map: Optional[dict] = None):
         self.run_dir = run_dir
         self.case_id = case_id
+        self._model_map: dict = model_map or {}
         self._text_versions: dict[str, int] = {}
         self._sketch_v1_saved = False
         self._sketch_initial_path: Optional[str] = None
@@ -553,13 +566,18 @@ class RunCapture:
         # Usage metadata (ADK LLM events only — tool direct calls not captured here)
         if event.usage_metadata is not None:
             um = event.usage_metadata
-            self._measured.append({
+            entry = {
                 "author": author,
+                "configured_model": self._model_map.get(author, "unknown"),
                 "model_version": getattr(event, "model_version", None) or "unknown",
                 "input_tokens": um.prompt_token_count,
                 "output_tokens": um.candidates_token_count,
                 "total_tokens": um.total_token_count,
-            })
+            }
+            thoughts = getattr(um, "thoughts_token_count", None)
+            if thoughts is not None:
+                entry["thoughts_token_count"] = thoughts
+            self._measured.append(entry)
         else:
             self._events_without_usage += 1
 
@@ -697,7 +715,8 @@ def determine_success(mode: str, start_agent: Optional[str], only_agent: Optiona
 
 def run_pipeline(agent_or_pipeline, initial_state: dict, image_path: str,
                  run_dir: Path, case_id: str, mode: str,
-                 start_agent: str) -> dict:
+                 start_agent: str, model_map: Optional[dict] = None,
+                 model_override: Optional[str] = None) -> dict:
     """Run pipeline and save all outputs. Mode is passed in and used for success check."""
     from google.adk.runners import Runner
     from google.adk.sessions import InMemorySessionService
@@ -705,7 +724,7 @@ def run_pipeline(agent_or_pipeline, initial_state: dict, image_path: str,
 
     session_service = InMemorySessionService()
     run_id = f"{case_id}_{run_dir.name}"
-    capture = RunCapture(run_dir, case_id)
+    capture = RunCapture(run_dir, case_id, model_map=model_map)
 
     # Set sketch output path only if not already protected from prior run (Issues 2, 7)
     if "sketch_path" not in initial_state:
@@ -756,6 +775,7 @@ def run_pipeline(agent_or_pipeline, initial_state: dict, image_path: str,
         "cost_summary": None,
         "total_latency_s": None,
         "run_exception": None,
+        "model_override": model_override,
     }
 
     t0 = time.monotonic()
@@ -910,6 +930,16 @@ def main():
     parser.add_argument("--results-dir", default="tests/baseline/results")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-confirm", action="store_true")
+    parser.add_argument(
+        "--model-override",
+        default=None,
+        metavar="MODEL",
+        help=(
+            "Temporarily override the model for the target agent at runtime only. "
+            "Single mode: applies to --agent. Does not modify source files. "
+            "Example: --model-override gemini-2.5-flash"
+        ),
+    )
     args = parser.parse_args()
 
     _load_env()
@@ -1001,6 +1031,7 @@ def main():
 
     # Build pipeline — single mode uses exactly one agent (Issue 1)
     from dress_agent.agent import root_agent
+    model_map = _build_model_map(root_agent)
     if args.mode == "full":
         pipeline = root_agent
     elif args.mode == "replay":
@@ -1010,9 +1041,23 @@ def main():
         pipeline = build_single_pipeline(root_agent, start_agent)
         print(f"  Single: 1 agent ({start_agent})")
 
+    # Apply experiment-only model override (single mode only; does not modify source files)
+    model_override = getattr(args, "model_override", None)
+    if model_override:
+        if args.mode != "single":
+            print("WARNING: --model-override is only supported in single mode. Ignoring.")
+            model_override = None
+        elif pipeline.sub_agents:
+            pipeline.sub_agents[0].model = model_override
+            model_map[start_agent] = model_override
+            print(f"  Model override (experiment only): {start_agent} → {model_override}")
+            print(f"  Source file model is unchanged.")
+
     log = run_pipeline(
         pipeline, initial_state, str(image_path),
         run_dir, case_id, args.mode, start_agent,
+        model_map=model_map,
+        model_override=model_override,
     )
 
     print(f"\nResults: {run_dir}")
