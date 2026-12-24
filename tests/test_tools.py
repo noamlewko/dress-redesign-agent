@@ -2367,3 +2367,358 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── MMA-01: inject_garment_image before_model_callback ───────────────────────
+
+
+class MockCallbackContext:
+    """Minimal stand-in for ADK's CallbackContext."""
+
+    def __init__(self, state=None):
+        self.state = state or {}
+
+
+class MockLlmRequest:
+    """Minimal stand-in for ADK's LlmRequest with a mutable contents list."""
+
+    def __init__(self, contents=None):
+        self.contents = contents if contents is not None else []
+
+
+def _make_text_content(text: str):
+    """Create a real types.Content with a single text part for use in tests."""
+    from google.genai import types
+    return types.Content(role="user", parts=[types.Part(text=text)])
+
+
+def _make_image_content(mime: str, data: bytes):
+    """Create a real types.Content with a single image part for use in tests."""
+    from google.genai import types
+    return types.Content(
+        role="user",
+        parts=[types.Part(inline_data=types.Blob(mime_type=mime, data=data))],
+    )
+
+
+class TestDesignCreatorMMA01:
+    """MMA-01: behavioral offline tests for inject_garment_image callback.
+
+    Architectural finding: DesignCreatorAgent already receives the original
+    garment image through new_message even with include_contents='none'.
+    new_message (image + user preferences) always forms the "current user turn"
+    for every agent in the sequential pipeline.
+
+    Three modes tested here:
+      Default (no flags): image passes through unchanged — production behavior.
+      Control (mma01_control=True): strip image → text-only request.
+      Candidate (enable_image_injection=True): verify image present, leave unchanged.
+
+    All tests are fully offline — no ADK runtime or API calls required.
+    """
+
+    # ── agent config checks ───────────────────────────────────────────────────
+
+    def test_include_contents_none_preserved(self):
+        """include_contents='none' must remain to prevent conversation history leaks."""
+        from pathlib import Path
+        source = (Path(__file__).parent.parent /
+                  "dress_agent/sub_agents/design_creator.py").read_text()
+        assert 'include_contents="none"' in source, (
+            "include_contents='none' was removed from DesignCreatorAgent — "
+            "this would expose conversation history including earlier agent outputs"
+        )
+
+    def test_before_model_callback_registered(self):
+        """inject_garment_image must be registered as before_model_callback."""
+        from dress_agent.sub_agents.design_creator import design_creator as dc_agent
+        from dress_agent.validation.image_injection import inject_garment_image
+        cb = dc_agent.before_model_callback
+        # ADK normalises single callbacks to a list; handle both forms
+        if isinstance(cb, list):
+            assert inject_garment_image in cb, (
+                "inject_garment_image not found in before_model_callback list"
+            )
+        else:
+            assert cb is inject_garment_image, (
+                "before_model_callback is not inject_garment_image"
+            )
+
+    def test_prompt_unchanged(self):
+        """MMA-01 must NOT modify the DesignCreatorAgent instruction text."""
+        from dress_agent.sub_agents.design_creator import design_creator as dc_agent
+        assert "Dodo Bar Or" in dc_agent.instruction
+        assert "original garment photograph" not in dc_agent.instruction, (
+            "Image instruction was added to the prompt — MMA-01 initial experiment "
+            "must keep the prompt unchanged"
+        )
+
+    # ── default mode: production behavior (image passes through) ─────────────
+
+    def test_default_passes_image_through_unchanged(self):
+        """Default (no flags): image in request is not modified — production behavior."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8\xff")
+        text_content = _make_text_content("Style: boho")
+        req = MockLlmRequest(contents=[image_content, text_content])
+        ctx = MockCallbackContext(state={})
+        result = inject_garment_image(ctx, req)
+        assert result is None
+        image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if isinstance(p, types.Part) and p.inline_data is not None
+        ]
+        assert len(image_parts) == 1, "default mode must leave image intact"
+        assert req.contents[0] is image_content
+
+    def test_default_enable_injection_false_still_passes_image(self):
+        """enable_image_injection=False is not control mode — image still passes through."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8")
+        req = MockLlmRequest(contents=[image_content])
+        ctx = MockCallbackContext(state={"enable_image_injection": False})
+        inject_garment_image(ctx, req)
+        image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if isinstance(p, types.Part) and p.inline_data is not None
+        ]
+        assert len(image_parts) == 1, (
+            "enable_image_injection=False is not mma01_control=True — "
+            "image must not be stripped in default mode"
+        )
+
+    def test_default_text_parts_untouched(self):
+        """Default: text parts are not modified when no flags are set."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        req = MockLlmRequest(contents=[
+            _make_text_content("dress analysis"),
+            _make_text_content("trend insights"),
+        ])
+        ctx = MockCallbackContext(state={})
+        inject_garment_image(ctx, req)
+        assert len(req.contents) == 2
+        assert req.contents[0].parts[0].text == "dress analysis"
+        assert req.contents[1].parts[0].text == "trend insights"
+
+    # ── control mode: strip image (explicit mma01_control=True only) ──────────
+
+    def test_control_strips_image_from_request(self):
+        """Control: image part is stripped; request becomes text-only."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8\xff")
+        req = MockLlmRequest(contents=[image_content])
+        ctx = MockCallbackContext(state={"mma01_control": True})
+        result = inject_garment_image(ctx, req)
+        assert result is None
+        image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if isinstance(p, types.Part) and p.inline_data is not None
+        ]
+        assert len(image_parts) == 0
+
+    def test_control_strips_image_preserves_text(self):
+        """Control: text parts in the same Content survive image stripping."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        mixed = types.Content(
+            role="user",
+            parts=[
+                types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=b"\xff\xd8")),
+                types.Part(text="Style: boho\nChange level: light"),
+            ],
+        )
+        req = MockLlmRequest(contents=[mixed])
+        ctx = MockCallbackContext(state={"mma01_control": True})
+        inject_garment_image(ctx, req)
+        assert len(req.contents) == 1
+        assert len(req.contents[0].parts) == 1
+        assert req.contents[0].parts[0].text == "Style: boho\nChange level: light"
+
+    def test_control_request_contains_no_image(self):
+        """Control run leaves llm_request with zero image parts."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        pre_existing_image = _make_image_content("image/jpeg", b"\xff\xd8\xff")
+        pre_existing_text = _make_text_content("dress analysis text")
+        req = MockLlmRequest(contents=[pre_existing_image, pre_existing_text])
+        ctx = MockCallbackContext(state={"mma01_control": True})
+        inject_garment_image(ctx, req)
+        image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if isinstance(p, types.Part) and p.inline_data is not None
+        ]
+        assert len(image_parts) == 0
+
+    def test_control_text_only_request_unchanged(self):
+        """Control: request with only text parts is unchanged."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        req = MockLlmRequest(contents=[
+            _make_text_content("dress analysis"),
+            _make_text_content("trend insights"),
+        ])
+        ctx = MockCallbackContext(state={"mma01_control": True})
+        inject_garment_image(ctx, req)
+        assert len(req.contents) == 2
+        assert req.contents[0].parts[0].text == "dress analysis"
+        assert req.contents[1].parts[0].text == "trend insights"
+
+    # ── candidate mode: verify and pass through ──────────────────────────────
+
+    def test_candidate_leaves_request_unchanged_when_image_present(self):
+        """Candidate: image already in request → returns None, contents untouched."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8\xff\xe0")
+        text_content = _make_text_content("Style: boho")
+        req = MockLlmRequest(contents=[image_content, text_content])
+        original_contents = list(req.contents)
+        ctx = MockCallbackContext(state={"enable_image_injection": True})
+        result = inject_garment_image(ctx, req)
+        assert result is None
+        assert req.contents is not original_contents or len(req.contents) == 2
+        assert req.contents[0] is image_content
+        assert req.contents[1] is text_content
+
+    def test_candidate_exactly_one_image_in_request(self):
+        """Candidate: request with one image part is verified and left with one image."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8\xff")
+        req = MockLlmRequest(contents=[image_content, _make_text_content("prefs")])
+        ctx = MockCallbackContext(state={"enable_image_injection": True})
+        inject_garment_image(ctx, req)
+        image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if isinstance(p, types.Part) and p.inline_data is not None
+        ]
+        assert len(image_parts) == 1
+
+    def test_candidate_raises_if_no_image_in_request(self):
+        """Candidate mode: RuntimeError when no image is found in llm_request.contents."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        ctx = MockCallbackContext(state={"enable_image_injection": True})
+        req = MockLlmRequest(contents=[_make_text_content("only text")])
+        with pytest.raises(RuntimeError, match="no image part found"):
+            inject_garment_image(ctx, req)
+
+    def test_candidate_raises_if_request_empty(self):
+        """Candidate mode: RuntimeError when llm_request.contents is empty."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        ctx = MockCallbackContext(state={"enable_image_injection": True})
+        req = MockLlmRequest(contents=[])
+        with pytest.raises(RuntimeError, match="no image part found"):
+            inject_garment_image(ctx, req)
+
+    def test_candidate_all_text_content_preserved(self):
+        """Candidate: text content is not modified when image is verified."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        image_content = _make_image_content("image/jpeg", b"\xff\xd8")
+        text1 = _make_text_content("dress analysis")
+        text2 = _make_text_content("user preferences")
+        req = MockLlmRequest(contents=[image_content, text1, text2])
+        ctx = MockCallbackContext(state={"enable_image_injection": True})
+        inject_garment_image(ctx, req)
+        assert req.contents[1] is text1
+        assert req.contents[2] is text2
+
+    # ── SDK boundary: what reaches generate_content_async ────────────────────
+
+    def test_sdk_boundary_default_image_reaches_model(self):
+        """Default: llm_request.contents forwarded to SDK contains the image."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        img_bytes = b"\xff\xd8\xff\xe0" + b"\x00" * 100
+        image_part = types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=img_bytes))
+        pref_part = types.Part(text="Style: boho\nChange level: light")
+        req = MockLlmRequest(contents=[
+            types.Content(role="user", parts=[image_part, pref_part])
+        ])
+        inject_garment_image(MockCallbackContext(state={}), req)
+        # Verify what would be passed to generate_content_async(contents=req.contents)
+        sdk_image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if p.inline_data and p.inline_data.mime_type.startswith("image/")
+        ]
+        assert len(sdk_image_parts) == 1
+        assert sdk_image_parts[0].inline_data.data == img_bytes
+
+    def test_sdk_boundary_control_no_image_reaches_model(self):
+        """Control: llm_request.contents forwarded to SDK contains no image."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        req = MockLlmRequest(contents=[
+            types.Content(role="user", parts=[
+                types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=b"\xff\xd8")),
+                types.Part(text="Style: boho"),
+            ])
+        ])
+        inject_garment_image(MockCallbackContext(state={"mma01_control": True}), req)
+        sdk_image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if p.inline_data and p.inline_data.mime_type.startswith("image/")
+        ]
+        assert len(sdk_image_parts) == 0
+
+    def test_sdk_boundary_candidate_image_reaches_model(self):
+        """Candidate: llm_request.contents forwarded to SDK contains the image unchanged."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        img_bytes = b"\xff\xd8\xff\xe0" + b"\x00" * 100
+        req = MockLlmRequest(contents=[
+            types.Content(role="user", parts=[
+                types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=img_bytes)),
+                types.Part(text="Style: boho"),
+            ])
+        ])
+        inject_garment_image(MockCallbackContext(state={"enable_image_injection": True}), req)
+        sdk_image_parts = [
+            p for c in req.contents for p in (c.parts or [])
+            if p.inline_data and p.inline_data.mime_type.startswith("image/")
+        ]
+        assert len(sdk_image_parts) == 1
+        assert sdk_image_parts[0].inline_data.data == img_bytes
+
+    # ── three-mode contrast (single test for clarity) ─────────────────────────
+
+    def test_three_mode_contrast(self):
+        """Default / control / candidate produce distinct llm_request.contents states."""
+        from dress_agent.validation.image_injection import inject_garment_image
+        from google.genai import types
+        pref_text = "Style: boho\nChange level: light"
+        image_part = types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=b"\xff\xd8"))
+        pref_part = types.Part(text=pref_text)
+        mixed = types.Content(role="user", parts=[image_part, pref_part])
+
+        def image_count(req):
+            return sum(
+                1 for c in req.contents for p in (c.parts or [])
+                if isinstance(p, types.Part) and p.inline_data
+            )
+
+        # Default: image intact
+        req_default = MockLlmRequest(contents=[mixed])
+        inject_garment_image(MockCallbackContext(state={}), req_default)
+        assert image_count(req_default) == 1, "default must preserve image"
+
+        # Control: image stripped
+        req_ctrl = MockLlmRequest(contents=[mixed])
+        inject_garment_image(MockCallbackContext(state={"mma01_control": True}), req_ctrl)
+        assert image_count(req_ctrl) == 0, "control must strip image"
+
+        # Candidate: image intact + text intact
+        req_cand = MockLlmRequest(contents=[mixed])
+        inject_garment_image(MockCallbackContext(state={"enable_image_injection": True}), req_cand)
+        assert image_count(req_cand) == 1, "candidate must preserve image"
+
+        # Text survives in control
+        ctrl_texts = [p.text for c in req_ctrl.contents for p in (c.parts or []) if p.text]
+        assert pref_text in ctrl_texts, "control must preserve text parts"
+
+    def test_no_history_in_either_mode(self):
+        """include_contents='none' ensures no prior-turn history in any mode."""
+        from pathlib import Path
+        source = (Path(__file__).parent.parent /
+                  "dress_agent/sub_agents/design_creator.py").read_text()
+        assert 'include_contents="none"' in source

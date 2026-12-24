@@ -4,6 +4,8 @@ dress analysis, and user preferences. Outputs to session state as design_concept
 """
 from google.adk.agents import Agent
 
+from dress_agent.validation.image_injection import inject_garment_image
+
 design_creator = Agent(
     name="DesignCreatorAgent",
     model="gemini-2.5-flash",
@@ -279,4 +281,5 @@ If any answer is no → fix IMAGE_PROMPT and Key design details before outputtin
 """,
     output_key="design_concept",
     include_contents="none",
+    before_model_callback=inject_garment_image,
 )

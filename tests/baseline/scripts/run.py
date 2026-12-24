@@ -748,6 +748,8 @@ def run_pipeline(agent_or_pipeline, initial_state: dict, image_path: str,
         "adk_version": "2.3.0",
         "image_hash": _hash_file(image_path),
         "user_preferences": initial_state.get("user_preferences", ""),
+        "enable_image_injection": initial_state.get("enable_image_injection", False),
+        "mma01_control": initial_state.get("mma01_control", False),
         "agents_completed": [],
         "validation_attempts": {},
         "errors": [],
@@ -910,6 +912,17 @@ def main():
     parser.add_argument("--results-dir", default="tests/baseline/results")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-confirm", action="store_true")
+    parser.add_argument(
+        "--enable-image-injection", action="store_true",
+        help="[MMA-01] Candidate mode: verify the garment image is present in "
+             "DesignCreatorAgent's request (fail loudly if absent). Leave contents unchanged.",
+    )
+    parser.add_argument(
+        "--control-mode", action="store_true",
+        help="[MMA-01] Explicit experimental control: strip the garment image from "
+             "DesignCreatorAgent requests so the model designs from text only. "
+             "Never the default; must be set explicitly.",
+    )
     args = parser.parse_args()
 
     _load_env()
@@ -991,6 +1004,12 @@ def main():
             initial_state[GENERATION_APPROACH_KEY] = case_data.get(
                 GENERATION_APPROACH_KEY, DEFAULT_GENERATION_APPROACH
             )
+
+    # MMA-01: propagate experiment flags into session state
+    if args.enable_image_injection:
+        initial_state["enable_image_injection"] = True
+    if args.control_mode:
+        initial_state["mma01_control"] = True
 
     # Create run directory
     run_dir = _next_run_dir(case_id, PROJECT_ROOT / args.results_dir)
