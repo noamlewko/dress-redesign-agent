@@ -2367,3 +2367,176 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DS-01 Independent Design Selection Evaluator ──────────────────────────────
+
+
+class TestDS01Evaluator:
+    """
+    DS-01: offline unit tests for the evaluate_exploration.py evaluator script.
+    No paid API calls — only tests parsing, randomization, and prompt structure.
+    """
+
+    _EXPLORATION_TEXT = (
+        "[EXPLORATION]\n"
+        "Direction A — Side slit modernization: Add a 30cm bias-cut side slit at the left "
+        "seam, finished with a narrow satin ribbon facing to prevent stretch.\n"
+        "Direction B — Neckline refinement: Deepen the existing scoop neckline by 4cm using "
+        "a self-fabric facing to maintain the original drape character.\n"
+        "Direction C — Keyhole back tie: Cut a 12cm keyhole opening at center back below the "
+        "neckline seam; finish with a contrast georgette self-tie closure.\n"
+        "SELECTED: Direction B — Rationale: (1) CHANGE_LEVEL FIT — minimal intervention "
+        "within light level. (2) GARMENT ASSET — engages existing scoop neckline.\n"
+        "[END EXPLORATION]\n\n"
+        "**⚠️ HERITAGE SILHOUETTE:** 1960s maxi column\n"
+    )
+
+    def _parse(self, text=None):
+        from tests.baseline.scripts.evaluate_exploration import parse_exploration_block
+        return parse_exploration_block(text or self._EXPLORATION_TEXT)
+
+    def _randomize(self, directions=None, seed="dev_03_run_22"):
+        from tests.baseline.scripts.evaluate_exploration import randomize_directions
+        if directions is None:
+            directions = {"A": "desc A", "B": "desc B", "C": "desc C"}
+        return randomize_directions(directions, seed)
+
+    def _build_minimal_prompt(self):
+        from tests.baseline.scripts.evaluate_exploration import build_prompt
+        case_data = {
+            "verified_properties": {"silhouette": "maxi column"},
+            "unverified_properties": {},
+            "user_preferences": {
+                "style": "boho", "change_level": "light", "occasion": "casual",
+                "skin_exposure": "moderate", "age": 25, "length": "maxi",
+                "color": "keep original",
+            },
+            "expected_constraints": ["[USER_REQUIREMENT] change_level=light"],
+        }
+        parsed = self._parse()
+        randomized_dirs, _ = self._randomize(parsed["directions"])
+        return build_prompt(case_data, "ANALYSIS TEXT", "TREND TEXT", randomized_dirs)
+
+    # --- Parsing tests ---
+
+    def test_parse_exploration_block_strips_selected_and_rationale(self):
+        """SELECTED line and its rationale must not appear in extracted directions."""
+        result = self._parse()
+        assert result is not None
+        # The rationale text from SELECTED should not leak into direction descriptions
+        for desc in result["directions"].values():
+            assert "CHANGE_LEVEL FIT" not in desc, (
+                "SELECTED rationale text leaked into direction description"
+            )
+            assert "SELECTED" not in desc, (
+                "SELECTED keyword leaked into direction description"
+            )
+
+    def test_parse_exploration_block_extracts_3_direction_descriptions(self):
+        """Exactly 3 direction descriptions are extracted, all non-empty."""
+        result = self._parse()
+        assert result is not None
+        assert set(result["directions"].keys()) == {"A", "B", "C"}
+        for label, desc in result["directions"].items():
+            assert desc.strip(), f"Direction {label} description is empty"
+            # Must not be a placeholder
+            assert len(desc) > 10, f"Direction {label} description suspiciously short: {desc!r}"
+
+    def test_parse_exploration_block_incomplete_returns_none_missing_selected(self):
+        """EXPLORATION block without SELECTED line → returns None."""
+        text_no_selected = (
+            "[EXPLORATION]\n"
+            "Direction A — Side slit: test\n"
+            "Direction B — Neckline: test\n"
+            "Direction C — Keyhole: test\n"
+            "[END EXPLORATION]\n"
+        )
+        result = self._parse(text_no_selected)
+        assert result is None, "Expected None when SELECTED line is absent"
+
+    def test_parse_exploration_block_incomplete_returns_none_missing_directions(self):
+        """EXPLORATION block with fewer than 3 directions → returns None."""
+        text_two_dirs = (
+            "[EXPLORATION]\n"
+            "Direction A — Side slit: test\n"
+            "Direction B — Neckline: test\n"
+            "SELECTED: Direction A\n"
+            "[END EXPLORATION]\n"
+        )
+        result = self._parse(text_two_dirs)
+        assert result is None, "Expected None when fewer than 3 directions"
+
+    def test_parse_exploration_block_returns_selected_label(self):
+        """selected_label must be a single letter matching the SELECTED line."""
+        result = self._parse()
+        assert result is not None
+        assert result["selected_label"] == "B"
+        assert result["selected_full"] == "Direction B"
+
+    # --- Randomization tests ---
+
+    def test_randomization_is_deterministic_per_seed(self):
+        """Same seed always produces the same Dir→original mapping."""
+        _, mapping1 = self._randomize(seed="dev_03_run_22")
+        _, mapping2 = self._randomize(seed="dev_03_run_22")
+        assert mapping1 == mapping2, "Randomization is not deterministic for same seed"
+
+    def test_randomization_different_seeds_may_differ(self):
+        """Different seeds should not always produce identical orders."""
+        _, mapping_a = self._randomize(seed="dev_03_run_09")
+        _, mapping_b = self._randomize(seed="dev_01_run_11")
+        # Not guaranteed to differ, but with 6 permutations probability of match is 1/6
+        # We just check structure is valid; determinism test covers consistency
+        assert set(mapping_a.values()) == {"A", "B", "C"}
+        assert set(mapping_b.values()) == {"A", "B", "C"}
+
+    def test_randomization_map_records_original_mapping(self):
+        """Mapping must cover all 3 DirN keys and map back to A/B/C."""
+        randomized, mapping = self._randomize()
+        assert set(mapping.keys()) == {"Dir1", "Dir2", "Dir3"}
+        assert set(mapping.values()) == {"A", "B", "C"}, (
+            "Mapping values must be exactly A, B, C"
+        )
+        # Dir labels in randomized list must match mapping keys
+        dir_labels = {d["label"] for d in randomized}
+        assert dir_labels == {"Dir1", "Dir2", "Dir3"}
+
+    # --- Prompt structure tests ---
+
+    def test_evaluator_prompt_contains_all_5_dimensions(self):
+        """Prompt must include all 5 evaluation dimension headers."""
+        prompt = self._build_minimal_prompt()
+        for dimension in [
+            "AESTHETIC_QUALITY",
+            "STYLE_OCCASION_FIT",
+            "PERSONALIZATION",
+            "GARMENT_CREATIVITY",
+            "PHYSICAL_FEASIBILITY",
+        ]:
+            assert dimension in prompt, f"Prompt missing dimension: {dimension}"
+
+    def test_evaluator_prompt_forbids_rewriting_candidates(self):
+        """Prompt must explicitly forbid rewriting or generating new candidates."""
+        prompt = self._build_minimal_prompt()
+        forbidden_text_present = (
+            "do not rewrite" in prompt.lower()
+            or "do not suggest new" in prompt.lower()
+            or "do NOT rewrite" in prompt
+            or "do NOT suggest" in prompt
+        )
+        assert forbidden_text_present, (
+            "Prompt does not explicitly forbid rewriting or suggesting new candidates"
+        )
+
+    def test_evaluator_prompt_includes_reject_set_option(self):
+        """Prompt must offer REJECT_SET as a valid output option."""
+        prompt = self._build_minimal_prompt()
+        assert "REJECT_SET" in prompt, "Prompt does not include REJECT_SET option"
+
+    def test_evaluator_prompt_documents_text_only_limitation(self):
+        """Prompt must note the text-only limitation (no image access)."""
+        prompt = self._build_minimal_prompt()
+        assert "text" in prompt.lower() and (
+            "only" in prompt.lower() or "image" in prompt.lower()
+        ), "Prompt does not document the text-only evaluator limitation"
