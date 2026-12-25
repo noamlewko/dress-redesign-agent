@@ -2367,3 +2367,415 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── CG-01 Independent Candidate Generation ────────────────────────────────────
+
+
+class TestCG01Runner:
+    """
+    Offline tests for run_cg01.py — CG-01 architecture experiment.
+    No API calls, no file I/O beyond what is explicitly constructed in each test.
+    """
+
+    @pytest.fixture
+    def cg01(self):
+        """Import the CG-01 script module."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "run_cg01",
+            Path(__file__).parent / "baseline" / "scripts" / "run_cg01.py",
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @pytest.fixture
+    def sample_case_data(self):
+        return {
+            "garment_info": {"type": "midi dress", "color": "tribal print"},
+            "user_preferences": {
+                "style": "boho",
+                "change_level": "light",
+                "age": 25,
+                "length": "midi",
+                "occasion": "casual",
+                "skin_exposure": "moderate",
+                "zipper_location": "back",
+                "color": "keep original",
+            },
+        }
+
+    @pytest.fixture
+    def sample_state_texts(self):
+        return (
+            "Section 9: Distinctive features — tribal geometric print...",
+            "Trend: exposed-seam construction is key for boho...",
+        )
+
+    # --- Prompt design -------------------------------------------------------
+
+    def test_single_direction_prompt_contains_change_level_constraints(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Prompt must include the change_level constraint definitions."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "Light:" in prompt or "light" in prompt.lower()
+        assert "Moderate:" in prompt or "moderate" in prompt.lower()
+        assert "Radical:" in prompt or "radical" in prompt.lower()
+
+    def test_single_direction_prompt_contains_skin_exposure_rules(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Prompt must include skin exposure constraint definitions."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "Minimal:" in prompt
+        assert "Moderate:" in prompt
+        assert "Bold:" in prompt
+
+    def test_single_direction_prompt_no_exploration_block_format(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Prompt must NOT contain the production EXPLORATION block instructions."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        # The production EXPLORATION block marker must not appear in the task prompt
+        assert "[EXPLORATION]" not in prompt
+        assert "[END EXPLORATION]" not in prompt
+
+    def test_single_direction_prompt_no_direction_abc_labels_in_task(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Prompt must explicitly tell the model NOT to reference Direction A/B/C."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "Direction A/B/C" in prompt or 'reference "Direction A/B/C"' in prompt
+
+    def test_single_direction_prompt_no_selected_line_instruction(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Prompt must NOT ask the model to produce a SELECTED line."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "SELECTED:" not in prompt
+
+    def test_single_direction_prompt_embeds_dress_analysis(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """The actual dress analysis text must appear in the prompt."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_single_direction_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "tribal geometric print" in prompt
+
+    # --- Parsing -------------------------------------------------------------
+
+    def test_parse_direction_block_extracts_name_and_description(self, cg01):
+        """Standard [DIRECTION] block is parsed correctly."""
+        text = (
+            "[DIRECTION]\n"
+            "[Keyhole Tie-Back]: The bodice's existing back seam is opened 15 cm "
+            "and finished with a self-fabric keyhole tie — a minimal cut that creates "
+            "a distinctive back focal point without touching the front print.\n"
+            "[END DIRECTION]"
+        )
+        result = cg01.parse_direction_block(text)
+        assert result is not None
+        assert result["name"] == "Keyhole Tie-Back"
+        assert "keyhole tie" in result["description"].lower()
+
+    def test_parse_direction_block_handles_missing_block(self, cg01):
+        """If [DIRECTION] block is absent, returns None — no retry attempted."""
+        text = "Here is my creative direction: a dramatic open back with a metallic insert."
+        result = cg01.parse_direction_block(text)
+        assert result is None
+
+    def test_parse_direction_block_handles_empty_content(self, cg01):
+        """[DIRECTION] block with no content between markers returns None."""
+        text = "[DIRECTION]\n   \n[END DIRECTION]"
+        result = cg01.parse_direction_block(text)
+        assert result is None
+
+    def test_parse_direction_block_format_c_no_brackets(self, cg01):
+        """Format C: 'Name: description' without brackets is parsed correctly."""
+        text = (
+            "[DIRECTION]\n"
+            "Rotated Back Cowl: Open the upper back into a soft, draped cowl scoop "
+            "that lowers the neckline to a moderate, sun-kissed exposure.\n"
+            "[END DIRECTION]"
+        )
+        result = cg01.parse_direction_block(text)
+        assert result is not None
+        assert result["name"] == "Rotated Back Cowl"
+        assert "cowl scoop" in result["description"]
+
+    # --- Control EXPLORATION parser ------------------------------------------
+
+    def test_parse_exploration_block_from_control_extracts_all_three(self, cg01):
+        """Three directions from a production EXPLORATION block are all extracted."""
+        text = (
+            "[EXPLORATION]\n"
+            "Direction A — Side Slit: Adds a 35cm side slit at the left seam.\n"
+            "Direction B — Teardrop Cutout: Geometric cutout at center back.\n"
+            "Direction C — Metallic Waist Belt: Structured belt in metallic fabric.\n"
+            "\nSELECTED: Direction B — Reason: strongest visual impact.\n"
+            "[END EXPLORATION]\n"
+        )
+        result = cg01.parse_exploration_block_from_control(text)
+        assert len(result) == 3
+        assert result[0] is not None and "Side Slit" in result[0]["name"]
+        assert result[1] is not None and "Teardrop" in result[1]["name"]
+        assert result[2] is not None and "Metallic" in result[2]["name"]
+
+    def test_parse_exploration_block_from_control_missing_block_returns_nones(self, cg01):
+        """When no EXPLORATION block is found, returns [None, None, None]."""
+        text = "HERITAGE SILHOUETTE: 1930s Bias Column..."
+        result = cg01.parse_exploration_block_from_control(text)
+        assert result == [None, None, None]
+
+    # --- Anonymized comparison -----------------------------------------------
+
+    def test_anonymized_comparison_uses_no_method_labels_in_text(self, cg01):
+        """The comparison text must not reveal which set is control vs candidate."""
+        control_dirs = [
+            {"name": "Side Slit", "description": "A 35cm slit at the left seam."},
+            {"name": "Teardrop Cutout", "description": "Geometric cutout center back."},
+            {"name": "Metallic Belt", "description": "Structured belt at waist."},
+        ]
+        candidate_dirs = [
+            {"name": "Print Seam Twist", "description": "Asymmetric print alignment."},
+            {"name": "Keyhole Tie", "description": "Tie at back neckline."},
+            {"name": "Cascade Extension", "description": "Panel at hem."},
+        ]
+        text, mapping = cg01.build_anonymized_comparison(control_dirs, candidate_dirs, "test_seed")
+        assert "control" not in text.lower()
+        assert "candidate" not in text.lower()
+
+    def test_anonymized_comparison_records_mapping_separately(self, cg01):
+        """The returned mapping dict correctly identifies which set is which."""
+        control_dirs = [{"name": "A", "description": "desc A"}, None, None]
+        candidate_dirs = [{"name": "B", "description": "desc B"}, None, None]
+        _, mapping = cg01.build_anonymized_comparison(control_dirs, candidate_dirs, "seed42")
+        assert "set_A" in mapping and "set_B" in mapping
+        assert mapping["set_A"] in ("control", "candidate")
+        assert mapping["set_B"] in ("control", "candidate")
+        assert mapping["set_A"] != mapping["set_B"]
+
+    def test_anonymized_comparison_set_assignment_is_deterministic(self, cg01):
+        """Same seed always produces the same set assignment."""
+        control_dirs = [{"name": "ctrl", "description": "control direction"}, None, None]
+        candidate_dirs = [{"name": "cand", "description": "candidate direction"}, None, None]
+        _, m1 = cg01.build_anonymized_comparison(control_dirs, candidate_dirs, "fixed_seed")
+        _, m2 = cg01.build_anonymized_comparison(control_dirs, candidate_dirs, "fixed_seed")
+        assert m1 == m2
+
+    def test_anonymized_comparison_contains_both_sets(self, cg01):
+        """The comparison text includes content from both control and candidate."""
+        control_dirs = [
+            {"name": "Open Back Keyhole", "description": "Control description here."},
+            None,
+            None,
+        ]
+        candidate_dirs = [
+            {"name": "Print Active Seam", "description": "Candidate description here."},
+            None,
+            None,
+        ]
+        text, _ = cg01.build_anonymized_comparison(control_dirs, candidate_dirs, "any_seed")
+        assert "Open Back Keyhole" in text
+        assert "Print Active Seam" in text
+        assert "SET A" in text
+        assert "SET B" in text
+
+    # --- Matched comparison prompts ------------------------------------------
+
+    def test_matched_control_prompt_contains_exploration_format(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Matched control prompt must ask for [EXPLORATION] block + SELECTED."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_matched_control_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "[EXPLORATION]" in prompt
+        assert "SELECTED:" in prompt
+        assert "[END EXPLORATION]" in prompt
+
+    def test_matched_control_prompt_has_no_full_concept_instruction(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Matched control must prohibit full concept generation (heritage silhouette / plan)."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_matched_control_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        # Prompt must tell the model NOT to generate these — negative instruction expected
+        assert "Do NOT generate a full design concept" in prompt
+        # Must not ask the model TO produce a heritage silhouette or transformation plan
+        assert "⚠️ HERITAGE SILHOUETTE:" not in prompt
+        assert "TRANSFORMATION PLAN:" not in prompt
+
+    def test_matched_candidate_prompt_contains_direction_format(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Matched candidate prompt must ask for [DIRECTION] block."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_matched_candidate_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "[DIRECTION]" in prompt
+        assert "[END DIRECTION]" in prompt
+
+    def test_matched_candidate_prompt_has_no_exploration_format(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Matched candidate prompt must NOT contain [EXPLORATION] instructions."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_matched_candidate_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        assert "[EXPLORATION]" not in prompt
+        assert "[END EXPLORATION]" not in prompt
+
+    def test_matched_prompts_share_garment_context_text(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Control and candidate matched prompts must both embed the same garment data."""
+        dress_analysis, trend_insights = sample_state_texts
+        ctrl_prompt = cg01.build_matched_control_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        cand_prompt = cg01.build_matched_candidate_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        # Both must contain the same garment-specific text
+        assert "tribal geometric print" in ctrl_prompt
+        assert "tribal geometric print" in cand_prompt
+        assert "exposed-seam construction" in ctrl_prompt
+        assert "exposed-seam construction" in cand_prompt
+
+    def test_matched_prompts_share_constraints_definitions(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Both matched prompts must have identical change_level / skin exposure definitions."""
+        dress_analysis, trend_insights = sample_state_texts
+        ctrl_prompt = cg01.build_matched_control_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        cand_prompt = cg01.build_matched_candidate_prompt(
+            sample_case_data, dress_analysis, trend_insights
+        )
+        for phrase in ("Light:", "Moderate:", "Radical:", "Minimal:", "Bold:"):
+            assert phrase in ctrl_prompt, f"'{phrase}' missing from matched control prompt"
+            assert phrase in cand_prompt, f"'{phrase}' missing from matched candidate prompt"
+
+    def test_matched_persona_contains_dodo_bar_or_reference(self, cg01):
+        """Shared persona must include the brand identity reference."""
+        persona = cg01.build_matched_persona("2026")
+        assert "Dodo Bar Or" in persona
+        assert "fashion insider" in persona
+
+    def test_call_model_signature_accepts_system_instruction_and_image_path(self, cg01):
+        """call_model() must accept system_instruction and image_path keyword args."""
+        import inspect
+        sig = inspect.signature(cg01.call_model)
+        params = sig.parameters
+        assert "system_instruction" in params, "call_model missing system_instruction param"
+        assert "image_path" in params, "call_model missing image_path param"
+        # Both must be optional (have defaults)
+        assert params["system_instruction"].default is not inspect.Parameter.empty
+        assert params["image_path"].default is not inspect.Parameter.empty
+
+    # --- Direction expansion infrastructure ----------------------------------
+
+    def test_build_expansion_prompt_contains_direction_text(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Expansion prompt must embed the direction text verbatim."""
+        dress_analysis, trend_insights = sample_state_texts
+        direction = "Open the upper back into a soft, draped cowl scoop."
+        prompt = cg01.build_expansion_prompt(
+            direction, sample_case_data, dress_analysis, trend_insights
+        )
+        assert direction in prompt
+
+    def test_build_expansion_prompt_contains_critical_rules(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Expansion prompt must include the no-reinterpretation rule."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_expansion_prompt(
+            "Any direction.", sample_case_data, dress_analysis, trend_insights
+        )
+        assert "Do NOT change" in prompt or "Do NOT reinterpret" in prompt
+
+    def test_build_expansion_prompt_contains_format_sections(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Expansion prompt must request all required output sections."""
+        dress_analysis, trend_insights = sample_state_texts
+        prompt = cg01.build_expansion_prompt(
+            "Any direction.", sample_case_data, dress_analysis, trend_insights
+        )
+        for section in ("HERITAGE SILHOUETTE", "TRANSFORMATION PLAN",
+                        "IMAGE_PROMPT", "PHYSICAL DEPENDENCY"):
+            assert section in prompt, f"Missing section: {section}"
+
+    def test_build_expansion_prompt_includes_expansion_note(
+        self, cg01, sample_case_data, sample_state_texts
+    ):
+        """Custom expansion_note must appear in the prompt."""
+        dress_analysis, trend_insights = sample_state_texts
+        note = "Verify Light compliance in PHYSICAL DEPENDENCY."
+        prompt = cg01.build_expansion_prompt(
+            "Any direction.", sample_case_data, dress_analysis, trend_insights,
+            expansion_note=note,
+        )
+        assert note in prompt
+
+    def test_prepare_expansion_state_injects_design_concept(
+        self, cg01, tmp_path
+    ):
+        """prepare_expansion_state must write design_concept to the new state."""
+        import json
+
+        # Build a minimal prior state
+        prior_run = tmp_path / "prior_run"
+        prior_run.mkdir()
+        state = {
+            "dress_analysis": "analysis text",
+            "trend_insights": "trend text",
+            "design_concept": "old concept",
+            "final_design_concept": "old final",
+            "sketch_path": "/old/path.png",
+        }
+        (prior_run / "final_session_state.json").write_text(
+            json.dumps(state), encoding="utf-8"
+        )
+
+        output_dir = tmp_path / "expanded_run"
+        new_concept = "HERITAGE SILHOUETTE: 1960s\nTRANSFORMATION PLAN: ..."
+        result_path = cg01.prepare_expansion_state(new_concept, prior_run, output_dir)
+
+        new_state = json.loads(
+            (result_path / "final_session_state.json").read_text(encoding="utf-8")
+        )
+        assert new_state["design_concept"] == new_concept
+        # Downstream keys cleared
+        assert "final_design_concept" not in new_state
+        assert "sketch_path" not in new_state
+        # Upstream keys preserved
+        assert new_state["dress_analysis"] == "analysis text"
