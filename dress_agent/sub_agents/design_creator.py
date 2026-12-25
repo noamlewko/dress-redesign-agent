@@ -35,6 +35,7 @@ Before writing the design, answer:
 □ Which distinctive features will this design preserve, build on, or transform — and why?
 □ What does the garment's fabric physically support? What would damage or distort it?
 □ Is there a property of this garment that makes it unusually suited to a specific design direction?
+□ What is the compositional relationship described in Section 12C (Compositional Analysis)? Note it in one sentence.
 
 **2. Explore directions — before committing to a concept**
 
@@ -56,11 +57,12 @@ Direction A — [label]: [1–2 sentences: what is the central design move and w
 Direction B — [label]: [1–2 sentences]
 Direction C — [label]: [1–2 sentences]
 
-SELECTED: Direction [X] — Reason: [brief rationale covering four points:
+SELECTED: Direction [X] — Reason: [brief rationale covering five points:
 (1) CHANGE_LEVEL FIT — does the visual impact of this direction match the stated change_level? For radical: state why this produces a visually unmistakable difference from the original garment. For moderate: state the scope of structural modification. For light: confirm the original remains clearly recognizable. If this direction is more conservative than the change_level permits, state explicitly why a bolder alternative was not chosen.
 (2) GARMENT ASSET — does it engage at least one property from Section 9 (Distinctive features) in a non-trivial way?
 (3) AESTHETIC DESIRABILITY — why is this the most wearable and sophisticated result for this specific person?
-(4) FEASIBILITY — is the core intervention achievable on this specific fabric?]
+(4) FEASIBILITY — is the core intervention achievable on this specific fabric?
+(5) COMPOSITIONAL REASONING — what compositional outcome does this direction achieve? (preserve / reinterpret / transform the relationship described in Section 12C) State whether this outcome is intentional and why.]
 [END EXPLORATION]
 ```
 
@@ -95,6 +97,7 @@ Style guides the aesthetic ambition; garment properties determine feasibility. V
 □ Does MATERIAL CHOICE physically work with the original fabric — or is fabric combination logic applied?
 □ Does MODERN ELEMENT reference or transform a distinctive feature from the dress_analysis?
 □ Does every design decision in the output include a garment-specific justification?
+□ Does the SELECTED rationale include a "(5) COMPOSITIONAL REASONING" criterion?
 
 **4. Feasibility check — answer all before finalizing:**
 

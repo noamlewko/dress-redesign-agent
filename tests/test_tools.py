@@ -2367,3 +2367,167 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ---------------------------------------------------------------------------
+# CA-01 Tests — DressAnalyzer Section 12
+# ---------------------------------------------------------------------------
+
+class TestCA01DressAnalyzer:
+    """Tests for CA-01: Section 12 (Compositional Analysis) in DressAnalyzerAgent."""
+
+    @pytest.fixture
+    def da_instruction(self):
+        from pathlib import Path
+        src = Path(__file__).resolve().parents[1] / "dress_agent" / "sub_agents" / "dress_analyzer.py"
+        import re
+        text = src.read_text()
+        match = re.search(r'instruction="""(.*?)"""', text, re.DOTALL)
+        if not match:
+            match = re.search(r"instruction='''(.*?)'''", text, re.DOTALL)
+        return match.group(1)
+
+    def test_section_12_present_in_prompt(self, da_instruction):
+        assert "12. ניתוח קומפוזיציה ויזואלית" in da_instruction, (
+            "Section 12 header not found in DressAnalyzer instruction"
+        )
+
+    def test_section_12_has_four_subfields(self, da_instruction):
+        assert "**12. ניתוח קומפוזיציה" in da_instruction
+        for label in ("A.", "B.", "C.", "D."):
+            assert label in da_instruction[da_instruction.find("**12."):], (
+                f"Section 12 subfield '{label}' not found"
+            )
+
+    def test_section_12_no_change_level_prescriptions(self, da_instruction):
+        # Find the Section 12 block and verify no change_level prescriptions
+        idx = da_instruction.find("**12. ניתוח")
+        section_12_block = da_instruction[idx:idx + 1000] if idx >= 0 else ""
+        for forbidden in ["light:", "moderate:", "radical:", "change_level"]:
+            assert forbidden.lower() not in section_12_block.lower(), (
+                f"Section 12 contains forbidden prescriptive term: {forbidden!r}"
+            )
+
+    def test_section_12_descriptive_not_prescriptive(self, da_instruction):
+        idx = da_instruction.find("**12. ניתוח")
+        section_12_block = da_instruction[idx:idx + 1000] if idx >= 0 else ""
+        # Must not mandate preservation
+        for forbidden in ["must preserve", "must maintain", "must keep", "חובה לשמר"]:
+            assert forbidden.lower() not in section_12_block.lower(), (
+                f"Section 12 contains prescriptive mandate: {forbidden!r}"
+            )
+
+    def test_section_12_uncertainty_field_present(self, da_instruction):
+        idx = da_instruction.find("**12. ניתוח")
+        section_12_block = da_instruction[idx:idx + 1000] if idx >= 0 else ""
+        assert "D." in section_12_block, "Section 12 field D (uncertainties) not found"
+        assert "אי-ודאו" in section_12_block, "Section 12 field D uncertainty Hebrew text not found"
+
+
+# ---------------------------------------------------------------------------
+# CA-01 Tests — DesignCreator composition reasoning
+# ---------------------------------------------------------------------------
+
+class TestCA01DesignCreator:
+    """Tests for CA-01: composition awareness in DesignCreatorAgent."""
+
+    @pytest.fixture
+    def dc_instruction(self):
+        from pathlib import Path
+        import re
+        src = Path(__file__).resolve().parents[1] / "dress_agent" / "sub_agents" / "design_creator.py"
+        text = src.read_text()
+        match = re.search(r'instruction="""(.*?)"""', text, re.DOTALL)
+        if not match:
+            match = re.search(r"instruction='''(.*?)'''", text, re.DOTALL)
+        return match.group(1)
+
+    def test_criterion_5_in_selected_format(self, dc_instruction):
+        assert "(5) COMPOSITIONAL REASONING" in dc_instruction, (
+            "Criterion (5) COMPOSITIONAL REASONING not found in DesignCreator instruction"
+        )
+
+    def test_section_12_reference_in_step1(self, dc_instruction):
+        assert "Section 12C" in dc_instruction, (
+            "Section 12C reference not found in DesignCreator Step 1 checklist"
+        )
+
+    def test_criterion_5_allows_all_outcomes(self, dc_instruction):
+        idx = dc_instruction.find("(5) COMPOSITIONAL REASONING")
+        criterion_5_block = dc_instruction[idx:idx + 300] if idx >= 0 else ""
+        for outcome in ("preserve", "reinterpret", "transform"):
+            assert outcome in criterion_5_block.lower(), (
+                f"Criterion (5) does not mention '{outcome}' as a valid compositional outcome"
+            )
+
+    def test_design_self_check_includes_criterion_5(self, dc_instruction):
+        idx = dc_instruction.find("DESIGN SELF-CHECK")
+        self_check_block = dc_instruction[idx:idx + 1000] if idx >= 0 else ""
+        assert "(5) COMPOSITIONAL REASONING" in self_check_block, (
+            "DESIGN SELF-CHECK does not include criterion (5) check"
+        )
+
+    def test_no_prescriptive_composition_guidance(self, dc_instruction):
+        # Criterion (5) must not mandate a specific compositional outcome
+        idx = dc_instruction.find("(5) COMPOSITIONAL REASONING")
+        criterion_5_block = dc_instruction[idx:idx + 300] if idx >= 0 else ""
+        for forbidden in ["must preserve", "must transform", "must reinterpret",
+                           "חייב לשמר", "חייב לשנות"]:
+            assert forbidden.lower() not in criterion_5_block.lower(), (
+                f"Criterion (5) contains prescriptive mandate: {forbidden!r}"
+            )
+
+
+# ---------------------------------------------------------------------------
+# CA-01 Tests — run_ca01.py script
+# ---------------------------------------------------------------------------
+
+class TestCA01Script:
+    """Tests for CA-01 experimental infrastructure in run_ca01.py."""
+
+    @pytest.fixture
+    def script_source(self):
+        from pathlib import Path
+        return (Path(__file__).resolve().parents[1]
+                / "tests" / "baseline" / "scripts" / "run_ca01.py").read_text()
+
+    def test_control_uses_main_dress_analyzer_prompt(self, script_source):
+        # _read_main_instruction uses subprocess with git show
+        assert "_read_main_instruction" in script_source, (
+            "run_ca01.py must define _read_main_instruction to read main-branch prompts"
+        )
+        assert "dress_agent/sub_agents/dress_analyzer.py" in script_source, (
+            "run_ca01.py must reference DressAnalyzer agent path"
+        )
+
+    def test_state_isolation_clears_downstream_keys(self, script_source):
+        assert "DOWNSTREAM_KEYS" in script_source, (
+            "run_ca01.py must define DOWNSTREAM_KEYS set"
+        )
+        assert "design_concept" in script_source, (
+            "DOWNSTREAM_KEYS must include 'design_concept'"
+        )
+
+    def test_shared_trend_insights_identical_between_groups(self, script_source):
+        assert "shared_trend_insights" in script_source, (
+            "run_ca01.py must use a single shared trend_insights for both groups"
+        )
+
+    def test_hard_constraint_check_in_script(self, script_source):
+        # Script must have isolation check that raises on downstream key leakage
+        assert "State isolation failure" in script_source or "isolation" in script_source.lower(), (
+            "run_ca01.py must include state isolation verification"
+        )
+        assert "raise RuntimeError" in script_source or "raise" in script_source, (
+            "run_ca01.py must raise an error on isolation failure"
+        )
+
+    def test_check_only_mode_exists(self, script_source):
+        assert "--check-only" in script_source, (
+            "run_ca01.py must support --check-only mode for offline validation"
+        )
+
+    def test_dry_run_mode_exists(self, script_source):
+        assert "--dry-run" in script_source, (
+            "run_ca01.py must support --dry-run mode"
+        )

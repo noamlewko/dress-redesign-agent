@@ -62,6 +62,13 @@ Formulate 2–3 open questions about this specific garment's design potential. E
 
 Do NOT suggest redesign directions. Do NOT use imperative language. Do NOT reference anything not documented above. If a property the question references is inferred, mark it explicitly.
 
+**12. ניתוח קומפוזיציה ויזואלית** [מבוסס על הצילום ועל Sections 1–11]
+
+A. **אלמנט דומיננטי:** מה שולט ויזואלית? (מה מושך את העין ראשון) — תאר כהתרשמות, לא כעובדה.
+B. **אלמנטים תומכים:** אילו אלמנטים אחרים ממסגרים, מאזנים או תומכים בדומיננטי?
+C. **יחס מחזיק:** מה מחזיק את האיזון הויזואלי של הגרמנט? תאר יחס ספציפי אחד בין אלמנטים (לא רשימה). אם לא ניתן לזהות יחס ברור — ציין זאת.
+D. **אי-ודאויות:** אילו תצפיות ב-A–C ניתן לראות בבירור בצילום, ואילו הן מסקנות מהקשר?
+
 ---
 
 Do NOT suggest redesign ideas. Do NOT recommend changes. Do NOT propose directions. Analysis only.
