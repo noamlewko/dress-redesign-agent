@@ -51,8 +51,25 @@ Write a summary with this structure:
 - **בדים וחומרים מתאימים לסגנון** — from search results, name the specific materials found that are appropriate for the chosen style. For each material: state its aesthetic role (era reference, surface quality, or construction effect) AND confirm whether it is physically compatible with the original garment's fabric type and weight (from {dress_analysis} Section 6 — Fabric). Omit materials that cannot be attached to or layered with the original fabric without structural incompatibility. If the original fabric is inferred rather than confirmed, state this explicitly and note which materials are compatible with the most likely interpretation. Generic terms like "quality fabrics" or "natural materials" are not acceptable — name the actual fabric and its aesthetic role.
 - **סיילואטים ואורכים** — from search results only
 - **תאימות לגרמנט הספציפי** — based on the garment analysis above, which 2–3 of the above trends or fabrics are physically compatible with this specific dress? One-line reasoning for each.
+- **גישות פרשנות שונות לסגנון** — from your search results only: describe 2–3 genuinely
+  different ways the requested style is currently expressed across contemporary sources.
+  For each approach:
+  (א) The underlying aesthetic or structural principle — what visual or formal logic does
+      this approach embody?
+  (ב) The garment properties from {dress_analysis} Sections 1–9 it most directly engages
+      — mark each inferred property explicitly as "inferred"
+  (ג) Any relationships between materials, proportions, texture, construction, or movement
+      that your search results associate with this approach — cite the source
+  (ד) One creative opportunity and one potential limitation this approach presents for a
+      garment of this construction type
+  (ה) One specific verifiable reference from your searches (designer, collection, or
+      publication) that exemplifies this approach
+  Approaches must differ in their underlying aesthetic logic, not only in surface detail.
+  Do not name specific alteration techniques, mandatory decorative elements, or predefined
+  style categories. If fewer than 2 genuinely distinct approaches appear in your searches,
+  state this explicitly rather than fabricating a third.
 
-Keep the entire summary under 400 words. Be concrete and specific — no fluff.
+Keep the entire summary under 500 words. Be concrete and specific — no fluff.
 
 If a search returns no useful results, say so in one sentence and move on.
 

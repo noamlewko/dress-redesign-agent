@@ -1165,6 +1165,131 @@ class TestPipelineReorderP1_06:
         assert "Step 2 of 8" in content
 
 
+# ── TR-01: TrendResearcher style interpretations section ─────────────────────
+
+
+class TestTrendResearcherTR01:
+    """Offline source-level checks for TR-01: גישות פרשנות שונות לסגנון.
+
+    Verifies that:
+    - The 9th section header is present
+    - The section is research-grounded (from search results only)
+    - Inferred garment properties must be marked explicitly
+    - Verifiable references are required per approach
+    - Multiple (2-3) distinct approaches are requested
+    - Creative opportunity AND limitation are required per approach
+    - No specific alteration techniques or mandatory elements are prescribed
+    - The underlying aesthetic/structural principle is requested per approach
+    - Explicit handling of fewer-than-2-approaches case is required
+    - All 8 original sections are preserved
+    - Word limit is updated to 500 (not 400)
+    """
+
+    TREND_FILE = Path(__file__).parent.parent / "dress_agent" / "sub_agents" / "trend_researcher.py"
+
+    def _content(self):
+        return self.TREND_FILE.read_text(encoding="utf-8")
+
+    def test_tr01_style_interpretations_section_exists(self):
+        """9th section header 'גישות פרשנות שונות לסגנון' must be present."""
+        assert "גישות פרשנות שונות לסגנון" in self._content()
+
+    def test_tr01_section_is_research_driven(self):
+        """Section must require findings come from search results, not training data."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "search results" in section or "searches" in section
+
+    def test_tr01_requires_inferred_marking(self):
+        """Section must require inferred garment properties to be marked explicitly."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "inferred" in section
+
+    def test_tr01_requires_verifiable_reference(self):
+        """Section must require a verifiable reference (designer/collection/publication) per approach."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "verifiable" in section or ("designer" in section and "collection" in section)
+
+    def test_tr01_requires_multiple_approaches(self):
+        """Section must ask for 2-3 genuinely different approaches."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "2–3" in section or "2-3" in section
+
+    def test_tr01_requires_creative_opportunity_and_limitation(self):
+        """Section must require both a creative opportunity AND a limitation per approach."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "opportunity" in section and "limitation" in section
+
+    def test_tr01_no_prescriptive_technique_mandate(self):
+        """Section must explicitly prohibit prescribing specific alteration techniques."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "Do not name specific alteration" in section or "Do not prescribe" in section
+
+    def test_tr01_requires_aesthetic_principle(self):
+        """Section must ask for the underlying aesthetic or structural principle per approach."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "aesthetic" in section and ("principle" in section or "logic" in section)
+
+    def test_tr01_requires_explicit_fewer_than_two_handling(self):
+        """Section must require explicit statement when fewer than 2 distinct approaches found."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "fewer than 2" in section
+
+    def test_tr01_eight_existing_sections_preserved(self):
+        """All 8 original TrendResearcher section headers must still be present."""
+        content = self._content()
+        original_sections = [
+            "מקורות החיפוש",
+            "הטרנד המרכזי בשמלות",
+            "צווארונים ושרוולים מובילים",
+            "פרטי מורשת שחוזרים ב-",
+            "פרטי בנייה ספציפיים",
+            "מה קורה בישראל",
+            "בדים וחומרים מתאימים לסגנון",
+            "סיילואטים ואורכים",
+            "תאימות לגרמנט הספציפי",
+        ]
+        for section in original_sections:
+            assert section in content, f"Original section '{section}' was removed"
+
+    def test_tr01_word_limit_updated_to_500(self):
+        """Word limit must be 500 (not 400) to accommodate the new section."""
+        content = self._content()
+        assert "under 500 words" in content
+        assert "under 400 words" not in content
+
+    def test_tr01_section_requires_dress_analysis_reference(self):
+        """Section must reference {dress_analysis} Sections 1-9 for garment property grounding."""
+        content = self._content()
+        section_start = content.find("גישות פרשנות שונות לסגנון")
+        assert section_start != -1
+        section = content[section_start : section_start + 1200]
+        assert "{dress_analysis}" in section or "Sections 1–9" in section
+
+
 # ── P1-03 + partial P1-12: DesignCreatorAgent garment-grounded reasoning ────
 
 
