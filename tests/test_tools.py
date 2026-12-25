@@ -2367,3 +2367,229 @@ class TestImageMimeType:
         assert image_parts[0].inline_data.mime_type == "image/webp", (
             f"Expected image/webp for .webp file, got {image_parts[0].inline_data.mime_type!r}"
         )
+
+
+# ── DR-01 Design Refinement Experiment ───────────────────────────────────────
+
+
+SAMPLE_EXPLORATION_TEXT = """
+[EXPLORATION]
+Direction A — Structural Contrast: Pair the fine black plissé bodice with a structured matte satin trumpet hem insert, shifting the silhouette toward a 1950s architectural evening column while keeping the iconic tubular collar intact.
+Direction B — Proportional Play: Transform the waistline by replacing the double roll belt with an elongated, structured cummerbund in matte crepe, emphasizing the architectural lines of the plissé while maintaining the midi length.
+Direction C — Neckline Evolution: Extend the keyhole opening into a sharp, structured plunge framed by tailored lapels while preserving the pleated body and tubular collar as a contrasting textural base.
+
+SELECTED: Direction B — Reason: (1) CHANGE_LEVEL FIT — moderate modification of the waistline. (2) GARMENT ASSET — engages the double tubular roll belt. (3) AESTHETIC DESIRABILITY — wearable and sophisticated. (4) FEASIBILITY — achievable on structured fabric.
+[END EXPLORATION]
+
+**⚠️ HERITAGE SILHOUETTE:** 1950s — something here
+"""
+
+SAMPLE_EXPLORATION_TEXT_NO_SELECTED = """
+[EXPLORATION]
+Direction A — Silhouette Amplification: Extend the structural impact of the central cascade drape by adding a floor-sweeping train extension at the center back.
+Direction B — Surface Refinement: Keep the silhouette intact, adding a dense hand-stitched border of matching champagne sequins along the cascade edges.
+Direction C — Proportion Shift: Introduce a structured waist cincher in champagne silk satin to anchor the cascade more sharply.
+[END EXPLORATION]
+"""
+
+SAMPLE_EXPLORATION_TEXT_INCOMPLETE = """
+[EXPLORATION]
+Direction A — Only One Direction: This is the only direction here.
+[END EXPLORATION]
+"""
+
+
+class TestDR01Runner:
+    """Tests for DR-01 isolated experimental runner (run_dr01.py)."""
+
+    def _parse(self, text):
+        from tests.baseline.scripts.run_dr01 import parse_exploration_block
+        return parse_exploration_block(text)
+
+    def _control_prompt(self, **kwargs):
+        from tests.baseline.scripts.run_dr01 import build_control_prompt
+        defaults = {
+            "directions": ["Direction A — X: desc A", "Direction B — Y: desc B", "Direction C — Z: desc C"],
+            "dress_analysis": "Dress analysis text with Section 9 details.",
+            "trend_insights": "Trend insights text.",
+            "user_preferences_str": "Style: vintage\nChange level: moderate",
+            "constraints": {"change_level": "moderate", "skin_exposure": "minimal", "occasion": "evening", "age": 30, "style": "vintage", "length": "midi"},
+        }
+        defaults.update(kwargs)
+        return build_control_prompt(**defaults)
+
+    def _candidate_prompt(self, **kwargs):
+        from tests.baseline.scripts.run_dr01 import build_candidate_prompt
+        defaults = {
+            "directions": ["Direction A — X: desc A", "Direction B — Y: desc B", "Direction C — Z: desc C"],
+            "dress_analysis": "Dress analysis text with Section 9 details.",
+            "trend_insights": "Trend insights text.",
+            "user_preferences_str": "Style: vintage\nChange level: moderate",
+            "constraints": {"change_level": "moderate", "skin_exposure": "minimal", "occasion": "evening", "age": 30, "style": "vintage", "length": "midi"},
+        }
+        defaults.update(kwargs)
+        return build_candidate_prompt(**defaults)
+
+    # -- parse_exploration_block --
+
+    def test_parse_extracts_exactly_3_directions(self):
+        result = self._parse(SAMPLE_EXPLORATION_TEXT)
+        assert len(result["directions"]) == 3
+
+    def test_parse_direction_labels_preserved(self):
+        result = self._parse(SAMPLE_EXPLORATION_TEXT)
+        labels = [d.split("—")[0].strip() for d in result["directions"]]
+        assert labels[0] == "Direction A"
+        assert labels[1] == "Direction B"
+        assert labels[2] == "Direction C"
+
+    def test_parse_strips_selected_line_from_directions(self):
+        result = self._parse(SAMPLE_EXPLORATION_TEXT)
+        for d in result["directions"]:
+            assert "SELECTED:" not in d, f"SELECTED found in direction: {d[:60]}"
+
+    def test_parse_records_original_selected(self):
+        result = self._parse(SAMPLE_EXPLORATION_TEXT)
+        assert result["original_selected"] == "B"
+
+    def test_parse_original_selected_none_when_absent(self):
+        result = self._parse(SAMPLE_EXPLORATION_TEXT_NO_SELECTED)
+        assert result["original_selected"] is None
+
+    def test_parse_raises_on_fewer_than_3_directions(self):
+        import pytest
+        from tests.baseline.scripts.run_dr01 import parse_exploration_block
+        with pytest.raises(ValueError, match="Expected 3 directions"):
+            parse_exploration_block(SAMPLE_EXPLORATION_TEXT_INCOMPLETE)
+
+    def test_parse_raises_on_missing_exploration_block(self):
+        import pytest
+        from tests.baseline.scripts.run_dr01 import parse_exploration_block
+        with pytest.raises(ValueError, match="No complete"):
+            parse_exploration_block("No exploration block here.")
+
+    # -- build_control_prompt --
+
+    def test_control_prompt_contains_all_3_directions(self):
+        prompt = self._control_prompt()
+        assert "Direction A" in prompt
+        assert "Direction B" in prompt
+        assert "Direction C" in prompt
+
+    def test_control_prompt_contains_selection_criteria(self):
+        prompt = self._control_prompt()
+        assert "CHANGE_LEVEL FIT" in prompt
+        assert "GARMENT ASSET" in prompt
+        assert "AESTHETIC DESIRABILITY" in prompt
+        assert "FEASIBILITY" in prompt
+
+    def test_control_prompt_contains_selected_format(self):
+        prompt = self._control_prompt()
+        assert "SELECTED: Direction [X]" in prompt
+
+    def test_control_prompt_no_critique_stage(self):
+        prompt = self._control_prompt()
+        assert "CRITIQUE AND DEVELOPMENT" not in prompt
+        assert "STAGE 1" not in prompt
+
+    def test_control_includes_dress_analysis(self):
+        prompt = self._control_prompt(dress_analysis="UNIQUE_DRESS_MARKER_XYZ")
+        assert "UNIQUE_DRESS_MARKER_XYZ" in prompt
+
+    def test_control_includes_trend_insights(self):
+        prompt = self._control_prompt(trend_insights="UNIQUE_TREND_MARKER_ABC")
+        assert "UNIQUE_TREND_MARKER_ABC" in prompt
+
+    # -- build_candidate_prompt --
+
+    def test_candidate_prompt_contains_all_3_directions(self):
+        prompt = self._candidate_prompt()
+        assert "Direction A" in prompt
+        assert "Direction B" in prompt
+        assert "Direction C" in prompt
+
+    def test_candidate_prompt_contains_critique_stage(self):
+        prompt = self._candidate_prompt()
+        assert "CRITIQUE AND DEVELOPMENT" in prompt
+
+    def test_candidate_prompt_contains_selection_stage(self):
+        prompt = self._candidate_prompt()
+        assert "STAGE 2" in prompt
+        assert "SELECTED: Direction [X]" in prompt
+
+    def test_candidate_prompt_allows_direction_d(self):
+        prompt = self._candidate_prompt()
+        assert "Direction D" in prompt
+
+    def test_candidate_prompt_allows_reject_all(self):
+        prompt = self._candidate_prompt()
+        assert "Reject" in prompt or "reject" in prompt
+
+    def test_candidate_prompt_does_not_prescribe_outcome(self):
+        prompt = self._candidate_prompt()
+        assert "must propose" not in prompt.lower()
+        assert "must combine" not in prompt.lower()
+        assert "must refine" not in prompt.lower()
+
+    def test_candidate_includes_dress_analysis(self):
+        prompt = self._candidate_prompt(dress_analysis="UNIQUE_DRESS_MARKER_XYZ")
+        assert "UNIQUE_DRESS_MARKER_XYZ" in prompt
+
+    # -- input equivalence --
+
+    def test_control_and_candidate_receive_same_directions(self):
+        dirs = ["Direction A — X: desc A", "Direction B — Y: desc B", "Direction C — Z: desc C"]
+        control = self._control_prompt(directions=dirs)
+        candidate = self._candidate_prompt(directions=dirs)
+        for d in dirs:
+            assert d in control, f"Direction missing from control: {d}"
+            assert d in candidate, f"Direction missing from candidate: {d}"
+
+    def test_control_and_candidate_receive_same_dress_analysis(self):
+        analysis = "UNIQUE_ANALYSIS_TOKEN_123"
+        control = self._control_prompt(dress_analysis=analysis)
+        candidate = self._candidate_prompt(dress_analysis=analysis)
+        assert analysis in control
+        assert analysis in candidate
+
+    def test_control_and_candidate_receive_same_trend_insights(self):
+        trends = "UNIQUE_TRENDS_TOKEN_456"
+        control = self._control_prompt(trend_insights=trends)
+        candidate = self._candidate_prompt(trend_insights=trends)
+        assert trends in control
+        assert trends in candidate
+
+    # -- real EXPLORATION files --
+
+    def test_parse_dev01_run18_exploration(self):
+        """Verify parser handles the actual dev_01/run_18 EXPLORATION block."""
+        path = Path("tests/baseline/results/dev_01/run_18/03_design_concept_v1.txt")
+        if not path.exists():
+            import pytest
+            pytest.skip(f"Source file not found: {path}")
+        result = self._parse(path.read_text())
+        assert len(result["directions"]) == 3
+        assert result["original_selected"] == "B"
+        assert all("SELECTED:" not in d for d in result["directions"])
+
+    def test_parse_dev06_run09_exploration(self):
+        """Verify parser handles the actual dev_06/run_09 EXPLORATION block."""
+        path = Path("tests/baseline/results/dev_06/run_09/03_design_concept_v1.txt")
+        if not path.exists():
+            import pytest
+            pytest.skip(f"Source file not found: {path}")
+        result = self._parse(path.read_text())
+        assert len(result["directions"]) == 3
+        assert result["original_selected"] == "B"
+        assert all("SELECTED:" not in d for d in result["directions"])
+
+    def test_parse_dev03_run09_exploration(self):
+        """Verify parser handles the actual dev_03/run_09 EXPLORATION block."""
+        path = Path("tests/baseline/results/dev_03/run_09/03_design_concept_v1.txt")
+        if not path.exists():
+            import pytest
+            pytest.skip(f"Source file not found: {path}")
+        result = self._parse(path.read_text())
+        assert len(result["directions"]) == 3
+        assert result["original_selected"] == "B"
+        assert all("SELECTED:" not in d for d in result["directions"])
